@@ -1,0 +1,232 @@
+"""External API wrappers (Serper, Geoapify, Nominatim)."""
+from __future__ import annotations
+import time
+from typing import Any
+import requests
+from geopy.geocoders import Nominatim
+
+from config import (
+    SEARCH_API_URL, SEARCH_API_KEY, SEARCH_TIMEOUT,
+    GEOAPIFY_API_KEY, GEOAPIFY_API_URL,
+    USE_NOMINATIM, DEFAULT_LANG, CATEGORY_MAP,
+)
+
+_geolocator = Nominatim(user_agent="travel_agent_chatbot_v1")
+_last_nominatim_call = 0.0
+
+
+# ---------------------------------------------------------------- helpers
+def _post_json(url: str, payload: dict, headers: dict) -> dict:
+    try:
+        r = requests.post(url, json=payload, headers=headers,
+                          timeout=SEARCH_TIMEOUT)
+        r.raise_for_status()
+        return r.json()
+    except Exception as exc:  # pragma: no cover
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
+def _get_json(url: str, params: dict) -> dict:
+    try:
+        r = requests.get(url, params=params, timeout=SEARCH_TIMEOUT)
+        r.raise_for_status()
+        return r.json()
+    except Exception as exc:  # pragma: no cover
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
+def _serper_headers() -> dict:
+    return {"X-API-KEY": SEARCH_API_KEY, "Content-Type": "application/json"}
+
+
+# ---------------------------------------------------------------- Serper
+def search_web(query: str, gl: str = "us", hl: str = DEFAULT_LANG) -> dict:
+    """Generic web search – returns organic results."""
+    if not SEARCH_API_KEY:
+        return {"error": "SEARCH_API_KEY not configured"}
+    return _post_json(
+        f"{SEARCH_API_URL}/search",
+        {"q": query, "gl": gl, "hl": hl, "num": 8},
+        _serper_headers(),
+    )
+
+
+def compare_hotel_prices(destination: str, checkin: str = "", checkout: str = "",
+                         currency: str = "USD") -> dict:
+    """Return live hotel prices via Serper's /hotels endpoint."""
+    if not SEARCH_API_KEY:
+        return {"error": "SEARCH_API_KEY not configured"}
+    q = f"hotels in {destination}"
+    if checkin:
+        q += f" from {checkin}"
+    if checkout:
+        q += f" to {checkout}"
+    data = _post_json(
+        f"{SEARCH_API_URL}/hotels",
+        {"q": q, "gl": "us", "hl": "en", "currency": currency},
+        _serper_headers(),
+    )
+    # Trim to essential fields to keep the LLM prompt small
+    if "hotels" in data and isinstance(data["hotels"], list):
+        data["hotels"] = [
+            {
+                "name": h.get("name"),
+                "price": h.get("price") or h.get("totalPrice"),
+                "rating": h.get("rating"),
+                "link": h.get("link"),
+            }
+            for h in data["hotels"][:8]
+        ]
+    return data
+
+
+def compare_flight_prices(origin: str, destination: str, date: str = "") -> dict:
+    """Return live flight prices via generic search (Google Flights results)."""
+    q = f"cheap flights from {origin} to {destination}"
+    if date:
+        q += f" on {date}"
+    data = search_web(q, gl="us", hl="en")
+    # Extract concise organic results
+    return {
+        "query": q,
+        "results": [
+            {"title": r.get("title"), "snippet": r.get("snippet"),
+             "link": r.get("link")}
+            for r in data.get("organic", [])[:6]
+        ] if "organic" in data else data,
+    }
+
+
+def search_shopping(query: str) -> dict:
+    """Search for ticket / product prices."""
+    if not SEARCH_API_KEY:
+        return {"error": "SEARCH_API_KEY not configured"}
+    return _post_json(
+        f"{SEARCH_API_URL}/shopping",
+        {"q": query, "gl": "us", "hl": "en"},
+        _serper_headers(),
+    )
+
+
+# ---------------------------------------------------------------- Geoapify
+def geoapify_forward_geocode(text: str, lang: str = DEFAULT_LANG) -> dict:
+    if not GEOAPIFY_API_KEY:
+        return {"error": "GEOAPIFY_API_KEY not configured"}
+    data = _get_json(
+        "https://api.geoapify.com/v1/geocode/search",
+        {"text": text, "lang": lang, "limit": 1,
+         "apiKey": GEOAPIFY_API_KEY},
+    )
+    feats = data.get("features", [])
+    if not feats:
+        return {"error": f"No result for '{text}'"}
+    p = feats[0]["properties"]
+    return {"lat": p["lat"], "lon": p["lon"],
+            "formatted": p.get("formatted"),
+            "city": p.get("city"), "country": p.get("country")}
+
+
+def geoapify_reverse_geocode(lat: float, lon: float,
+                              lang: str = DEFAULT_LANG) -> dict:
+    if not GEOAPIFY_API_KEY:
+        return {"error": "GEOAPIFY_API_KEY not configured"}
+    data = _get_json(
+        "https://api.geoapify.com/v1/geocode/reverse",
+        {"lat": lat, "lon": lon, "lang": lang,
+         "apiKey": GEOAPIFY_API_KEY},
+    )
+    feats = data.get("features", [])
+    if not feats:
+        return {"error": "No reverse-geocode result"}
+    p = feats[0]["properties"]
+    return {"formatted": p.get("formatted"), "city": p.get("city"),
+            "country": p.get("country"), "postcode": p.get("postcode")}
+
+
+def geoapify_places(lat: float, lon: float, category: str = "attraction",
+                    radius: int = 2000, limit: int = 15,
+                    lang: str = DEFAULT_LANG) -> dict:
+    """Return POIs near (lat, lon). `category` may be a friendly key or a raw Geoapify category."""
+    if not GEOAPIFY_API_KEY:
+        return {"error": "GEOAPIFY_API_KEY not configured"}
+    cat = CATEGORY_MAP.get(category.lower(), category)
+    data = _get_json(
+        GEOAPIFY_API_URL,
+        {
+            "categories": cat,
+            "filter": f"circle:{lon},{lat},{radius}",
+            "bias": f"proximity:{lon},{lat}",
+            "limit": limit,
+            "lang": lang,
+            "apiKey": GEOAPIFY_API_KEY,
+        },
+    )
+    features = data.get("features", [])
+    places = []
+    for f in features:
+        p = f["properties"]
+        places.append({
+            "name": p.get("name") or p.get("address_line1"),
+            "address": p.get("address_line2") or p.get("formatted"),
+            "lat": p.get("lat"), "lon": p.get("lon"),
+            "categories": p.get("categories"),
+        })
+    return {"count": len(places), "places": places}
+
+
+# ---------------------------------------------------------------- Nominatim
+def nominatim_geocode(address: str, lang: str = DEFAULT_LANG) -> dict:
+    """Free fallback geocoder. Enforces 1 req/sec."""
+    global _last_nominatim_call
+    if not USE_NOMINATIM:
+        return {"error": "Nominatim disabled"}
+    gap = time.time() - _last_nominatim_call
+    if gap < 1.0:
+        time.sleep(1.0 - gap)
+    try:
+        loc = _geolocator.geocode(address, language=lang)
+        _last_nominatim_call = time.time()
+    except Exception as exc:
+        return {"error": f"{type(exc).__name__}: {exc}"}
+    if not loc:
+        return {"error": f"No Nominatim result for '{address}'"}
+    return {"lat": loc.latitude, "lon": loc.longitude,
+            "display_name": loc.address}
+
+
+# ---------------------------------------------------------------- dispatcher
+def dispatch_tool(name: str, args: dict[str, Any]) -> dict:
+    """Route a tool call from the LLM to the correct Python function."""
+    try:
+        if name == "search_web":
+            return search_web(**args)
+        if name == "compare_hotel_prices":
+            return compare_hotel_prices(**args)
+        if name == "compare_flight_prices":
+            return compare_flight_prices(**args)
+        if name == "search_shopping":
+            return search_shopping(**args)
+        if name == "geocode_address":
+            # Try Geoapify first, fallback to Nominatim
+            res = geoapify_forward_geocode(args["address"])
+            if "error" in res:
+                res = nominatim_geocode(args["address"])
+            return res
+        if name == "reverse_geocode":
+            return geoapify_reverse_geocode(args["lat"], args["lon"])
+        if name == "search_places":
+            # Accept either lat/lon or a place name
+            if "lat" not in args or "lon" not in args:
+                g = geoapify_forward_geocode(args.get("location", ""))
+                if "error" in g:
+                    return g
+                args["lat"], args["lon"] = g["lat"], g["lon"]
+            return geoapify_places(
+                lat=float(args["lat"]), lon=float(args["lon"]),
+                category=args.get("category", "attraction"),
+                radius=int(args.get("radius", 2000)),
+                limit=int(args.get("limit", 15)),
+            )
+        return {"error": f"Unknown tool '{name}'"}
+    except Exception as exc:  # pragma: no cover
+        return {"error": f"Tool '{name}' failed: {exc}"}

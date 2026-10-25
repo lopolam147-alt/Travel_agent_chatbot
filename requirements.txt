@@ -1,0 +1,9 @@
+streamlit>=1.36
+python-dotenv>=1.0
+openai>=1.30
+requests>=2.31
+geopy>=2.4
+edge-tts>=6.1
+SpeechRecognition>=3.10
+pydub>=0.25
+streamlit-js-eval
