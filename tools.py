@@ -8,7 +8,8 @@ from geopy.geocoders import Nominatim
 from config import (
     SEARCH_API_URL, SEARCH_API_KEY, SEARCH_TIMEOUT,
     GEOAPIFY_API_KEY, GEOAPIFY_API_URL,
-    USE_NOMINATIM, DEFAULT_LANG, CATEGORY_MAP,
+    USE_NOMINATIM, DEFAULT_LANG, CATEGORY_MAP, 
+    TRIPADVISOR_API_KEY, TRIPADVISOR_API_HOST
 )
 
 _geolocator = Nominatim(user_agent="travel_agent_chatbot_v1")
@@ -95,6 +96,44 @@ def compare_flight_prices(origin: str, destination: str, date: str = "") -> dict
             for r in data.get("organic", [])[:6]
         ] if "organic" in data else data,
     }
+    
+    
+def search_flight_prices(source_airport_code: str, destination_airport_code: str) -> str:
+    """
+    Search for flight prices and information using the TripAdvisor API.
+    """
+    url = "https://tripadvisor16.p.rapidapi.com/api/v1/flights/searchFlights"
+    
+    # Map the parameters from your curl command
+    querystring = {
+        "sourceAirportCode": source_airport_code,
+        "destinationAirportCode": destination_airport_code,
+        "itineraryType": "ONE_WAY",
+        "sortOrder": "ML_BEST_VALUE",
+        "numAdults": "1",
+        "numSeniors": "0",
+        "classOfService": "ECONOMY",
+        "pageNumber": "1",
+        "nearby": "yes",
+        "nonstop": "yes",
+        "currencyCode": "USD",
+        "region": "USA"
+    }
+
+    headers = {
+        "x-rapidapi-host": TRIPADVISOR_API_HOST,
+        "x-rapidapi-key": TRIPADVISOR_API_KEY
+    }
+
+    try:
+        response = requests.get(url, headers=headers, params=querystring)
+        response.raise_for_status()
+        data = response.json()
+        
+        # Return the results as a string for your chatbot agent to parse and present
+        return str(data)
+    except Exception as e:
+        return f"Failed to retrieve flight information: {str(e)}"
 
 
 def search_shopping(query: str) -> dict:
@@ -206,6 +245,8 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> dict:
             return compare_flight_prices(**args)
         if name == "search_shopping":
             return search_shopping(**args)
+        if name == "search_flight_prices":
+            return search_flight_prices(**args)
         if name == "geocode_address":
             # Try Geoapify first, fallback to Nominatim
             res = geoapify_forward_geocode(args["address"])

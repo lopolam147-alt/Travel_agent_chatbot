@@ -8,6 +8,8 @@ from openai import OpenAI
 from config import LLM_API_KEY, LLM_API_URL, LLM_MODEL, DEFAULT_LANG
 from tools import dispatch_tool
 
+from tools import search_flight_prices
+
 # DeepSeek is OpenAI-compatible
 _client = OpenAI(api_key=LLM_API_KEY, base_url=LLM_API_URL)
 
@@ -30,6 +32,27 @@ TOOL_SCHEMAS: list[dict] = [
                                  "description": "YYYY-MM-DD (optional)"},
                 },
                 "required": ["destination"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_flight_prices",
+            "description": "Search for flight prices and information between two airports using TripAdvisor.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "source_airport_code": {
+                        "type": "string",
+                        "description": "The 3-letter IATA code of the departure airport, e.g. 'BOM'"
+                    },
+                    "destination_airport_code": {
+                        "type": "string",
+                        "description": "The 3-letter IATA code of the arrival airport, e.g. 'DEL'"
+                    },
+                },
+                "required": ["source_airport_code", "destination_airport_code"],
             },
         },
     },
