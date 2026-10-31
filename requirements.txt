@@ -7,3 +7,5 @@ edge-tts>=6.1
 SpeechRecognition>=3.10
 pydub>=0.25
 streamlit-js-eval
+chromadb>=0.4.0
+sentence-transformers>=2.2.2

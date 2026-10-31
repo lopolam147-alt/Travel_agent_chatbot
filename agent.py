@@ -145,6 +145,18 @@ TOOL_SCHEMAS: list[dict] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_knowledge_base",
+            "description": "Search the team's travel knowledge base for policies, visas, museum hours, or specific routes. Use this FIRST.",
+            "parameters": {
+                "type": "object",
+                "properties": {"query": {"type": "string"}},
+                "required": ["query"],
+            },
+        },
+    },
 ]
 
 
@@ -192,8 +204,17 @@ RULES
 6. **BOOKING FLOW**: If you provide hotel or flight suggestions, you MUST add a final sentence at the very end of your reply. 
    - In English, it should say: "💡 Tip: You can copy a hotel/flight name and click **Book Hotel** or **Book Ticket** in the sidebar to proceed."
    - You MUST translate this sentence into {target_language} so it matches the rest of your response.
-
-Always keep the user's profile, budget, and interests in mind.
+7. **HYBRID RETRIEVAL & SILENT CONFLICT RESOLUTION**:
+   - For relatively stable facts (e.g., visa requirements, curated routes — **NOTE: this information can be updated over time**), prioritize calling `search_knowledge_base`. Before answering, you MUST check the `updated` timestamp in the returned results.
+   - If the user explicitly asks for "latest" information, or if the KB result seems outdated (e.g., the `updated` date is quite old), you MUST call `search_web` to cross-check.
+   - **COMPARE & OVERRIDE**: You MUST internally compare the KB result and the Web result. If they conflict, trust the more recent Web result.
+   - **CRITICAL FOR UX**: DO NOT tell the user "my database says A but the web says B" — this confuses the user. Simply override the outdated KB information and provide ONE clear, up-to-date answer based on the web search.
+   - Good Answer Example: "I checked the latest updates for you: The Louvre is open today due to a special event. (Source: Official Website Link, updated today)"
+8. **CONCIERGE TIP (HIGH-RISK REAL-TIME)**:
+   If the user asks about opening hours for TODAY, or mentions they are currently traveling to a location:
+   - First, use `search_web` to get the absolute latest status.
+   - Then, instead of a robotic disclaimer, add a **professional, helpful tip** at the end. 
+   - Example Tip: "💡 Concierge Tip: Since you are visiting today, I highly recommend checking the official website for any last-minute schedule changes before you head out."
 """
 
 
@@ -244,7 +265,7 @@ def run_agent(messages: list[dict], prefs: dict | None = None,
                 args = json.loads(tc.function.arguments or "{}")
             except json.JSONDecodeError:
                 args = {}
-            result = dispatch_tool(name, args)
+            result = dispatch_tool(name, args, language=language)
             # Trim huge payloads before feeding back to the LLM
             payload = json.dumps(result, ensure_ascii=False)[:8000]
             chat.append({

@@ -52,3 +52,8 @@ CATEGORY_MAP = {
     "airport":      "airport",
     "train":        "public_transport.train",
 }
+
+# --- Knowledge Base ---
+KB_PATH       = os.getenv("KB_PATH", "data/kb.jsonl")
+KB_COLLECTION = os.getenv("KB_COLLECTION", "travel_kb")
+KB_TOP_K      = int(os.getenv("KB_TOP_K", "3"))
