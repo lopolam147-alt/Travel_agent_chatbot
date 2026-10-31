@@ -114,12 +114,6 @@ if st.session_state.page == "chat":
         st.divider()
         
         st.subheader("Quick Actions")
-        if st.button("🏨 Compare Hotels", use_container_width=True):
-            st.session_state.pending = "Compare hotel prices. Which city and dates?"
-            st.rerun()
-        if st.button("✈️ Compare Flights", use_container_width=True):
-            st.session_state.pending = "Compare flight prices. From where to where, and when?"
-            st.rerun()
         if st.button("📍 Nearby Places", use_container_width=True):
             if st.session_state.gps:
                 st.session_state.pending = f"What are the top attractions near my location (lat={st.session_state.gps['lat']:.4f}, lon={st.session_state.gps['lon']:.4f})?"
@@ -132,10 +126,10 @@ if st.session_state.page == "chat":
 
         st.divider()
         st.subheader("Booking")
-        if st.button("📌 Book Hotel", use_container_width=True):
+        if st.button("🏨 Book and Compare Hotels", use_container_width=True):
             st.session_state.pending = "I'd like to book a hotel. Please recommend options and then guide me to the booking partner."
             st.rerun()
-        if st.button("🎫 Book Ticket", use_container_width=True):
+        if st.button("✈️ Book and Compare Flight Tickets", use_container_width=True):
             st.session_state.pending = "I'd like to book a flight or attraction ticket. Please guide me."
             st.rerun()
 
