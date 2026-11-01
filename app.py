@@ -8,6 +8,7 @@ from agent import run_agent
 from config import DEFAULT_LANG
 from voice import text_to_speech, speech_to_text
 from auth import login_user, register_user, save_profile, load_profile, get_username
+from kb import get_personalized_hotspots
 
 # ---------------------------------------------------------------- setup
 st.set_page_config(
@@ -188,7 +189,7 @@ if st.session_state.page == "start":
         st.subheader("🔥 Recently / Hotspots")
         st.info("Click below to jump right into your chat.")
         
-        colA, colB, colC = st.columns([2, 2, 1])
+        colA, colB, colC, colD = st.columns([2, 2, 2, 1])
         with colA:
             if st.button("💬 Enter Chatbot Page", use_container_width=True, type="primary"):
                 if st.session_state.prefs is None:
@@ -197,10 +198,17 @@ if st.session_state.page == "start":
                     st.session_state.page = "chat"
                 st.rerun()
         with colB:
+            if st.button("🌟 Personalized Hot Spots", use_container_width=True):
+                if st.session_state.prefs is None:
+                    st.session_state.page = "prefs"
+                else:
+                    st.session_state.page = "hot_spots"
+                st.rerun()  
+        with colC:
             if st.button("⚙️ Edit Preferences", use_container_width=True):
                 st.session_state.page = "prefs"
                 st.rerun()
-        with colC:
+        with colD:
             if st.button("🚪 Log Out / Exit", use_container_width=True):
                 st.query_params.clear()
                 st.session_state.clear()
@@ -367,3 +375,53 @@ elif st.session_state.page == "chat":
                 st.audio(mp3, format="audio/mp3")
             except Exception as exc:
                 st.caption(f"_(TTS unavailable: {exc})_")
+
+# ---------------------------------------------------------------- PAGE 6: HOT SPOTS (Personalized Recommendations)
+elif st.session_state.page == "hot_spots":
+    if st.session_state.prefs is None:
+        st.session_state.page = "prefs"
+        st.rerun()
+
+    st.title("🌟 Recommended Hot Spots For You")
+    
+    # 1. Retrieve current user preferences from session state
+    user_prefs = st.session_state.prefs or {}
+    user_interests = user_prefs.get("interests", ["adventure", "culture", "sightseeing"])
+    travel_style = user_prefs.get("travel_style", "budget")
+    
+    # Display custom profile badge matching their entry answers
+    st.markdown(f"**Tailored for your profile:** Style: `{travel_style.capitalize()}` | Interests: `{', '.join(user_interests)}`")
+    st.markdown("---")
+    
+    # 2. Fetch personalized recommendations using the function we added to kb.py
+    personalized_spots = get_personalized_hotspots(user_interests, travel_style)
+    
+    # 3. Render the dynamic responsive grid layout
+    cols = st.columns(2)
+    for idx, spot in enumerate(personalized_spots):
+        with cols[idx % 2]:
+            with st.container(border=True):
+                st.markdown(f"### {spot['image']} {spot['name']}")
+                st.write(spot['description'])
+                st.caption(f"Category: {spot['category'].capitalize()} | Style: {spot['style'].capitalize()} | Match Rating: ⭐ {spot['rating']}")
+                
+                # Action button to trigger chat or add context
+                if st.button(f"Ask Chatbot About This", key=f"btn_spot_{spot['id']}"):
+                    st.session_state.pending = f"Tell me more details about {spot['name']} and how to plan a visit there."
+                    st.session_state.page = "chat"
+                    st.rerun()
+
+    st.divider()
+    if st.button("⬅ Back to Home Dashboard", use_container_width=True):
+        st.session_state.page = "start"
+        st.rerun()
+
+    st.stop()
+
+
+
+
+
+
+
+             

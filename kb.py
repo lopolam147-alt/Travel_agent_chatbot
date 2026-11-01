@@ -88,6 +88,87 @@ def search_knowledge_base(query: str, k: int = KB_TOP_K, lang: str = None) -> di
             "score": round(1 - dist, 4),
         })
     return {"count": len(hits), "hits": hits}
+    
+    
+def get_personalized_hotspots(user_interests: list, travel_style: str) -> list:
+    """
+    Ranks and returns hot spots based on user interests and travel style.
+    """
+    # Master database of hot spots with category and style tags
+    master_hotspots = [
+        {
+            "id": "spot_1",
+            "name": "Alpine Ridge Hiking Trail",
+            "category": "adventure",
+            "style": "budget",
+            "description": "Breathtaking mountain trails with free public access points and stunning valley views.",
+            "rating": 4.8,
+            "image": "🏔️"
+        },
+        {
+            "id": "spot_2",
+            "name": "Skyline Luxury Rooftop Lounge",
+            "category": "nightlife",
+            "style": "luxury",
+            "description": "Exclusive craft cocktails and panoramic city views reserved for high-end experiences.",
+            "rating": 4.9,
+            "image": "🍸"
+        },
+        {
+            "id": "spot_3",
+            "name": "Historic Old Town Museum & Walk",
+            "category": "culture",
+            "style": "budget",
+            "description": "Immerse yourself in centuries of local heritage with affordable guided walking paths.",
+            "rating": 4.6,
+            "image": "🏛️"
+        },
+        {
+            "id": "spot_4",
+            "name": "Hidden Cove Beach & Snorkeling",
+            "category": "beach",
+            "style": "budget",
+            "description": "Crystal clear waters ideal for a relaxing day out in nature without expensive resort fees.",
+            "rating": 4.7,
+            "image": "🏖️"
+        },
+        {
+            "id": "spot_5",
+            "name": "Gourmet Michelin-Star Tasting Room",
+            "category": "restaurant",
+            "style": "luxury",
+            "description": "World-class culinary masterpieces curated by top international chefs.",
+            "rating": 4.9,
+            "image": "🍽️"
+        },
+        {
+            "id": "spot_6",
+            "name": "Botanical Zen Gardens",
+            "category": "park",
+            "style": "budget",
+            "description": "Peaceful green sanctuaries perfect for unwinding and quiet reflection.",
+            "rating": 4.5,
+            "image": "🌿"
+        }
+    ]
+
+    scored_spots = []
+    for spot in master_hotspots:
+        score = 0
+        # Match score calculation based on user profile
+        if spot["category"] in user_interests:
+            score += 50
+        if spot["style"] == travel_style:
+            score += 30
+        
+        # Base baseline score so everything appears even with minor mismatches
+        score += 10
+        spot["match_score"] = score
+        scored_spots.append(spot)
+
+    # Sort descending so the highest matching spots appear first
+    scored_spots.sort(key=lambda x: x["match_score"], reverse=True)
+    return scored_spots
 
 if __name__ == "__main__":
     if "--rebuild" in sys.argv:
