@@ -8,5 +8,15 @@
       "interests": [],
       "home_city": ""
     }
+  },
+  "lpl1": {
+    "uid": "8facb390",
+    "password": "fa45f47a3cd57b3b8b83327e63bad8c082e0969309040fd5c40567752d682e8f",
+    "prefs": {
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [],
+      "home_city": ""
+    }
   }
 }

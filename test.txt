@@ -29,3 +29,8 @@ git branch -M main
 git push -u origin main
 
 git pull origin main
+
+
+// be careful
+not just "pip install -r requirements.txt"
+also need "python kb.py --rebuild"

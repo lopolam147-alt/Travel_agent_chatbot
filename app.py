@@ -17,7 +17,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 注入全局 CSS：隐藏锚点、上移间距、水平居中、侧边栏留白
+# 注入全局 CSS
 st.markdown("""
     <style>
         .block-container { padding-top: 4rem !important; }
@@ -42,7 +42,7 @@ defaults = {
 for k, v in defaults.items():
     st.session_state.setdefault(k, v)
 
-# 自动恢复 URL 中的 uid
+# 自動恢復 URL 中的 uid
 if "uid" in st.query_params and st.session_state.user_id is None:
     uid = st.query_params["uid"]
     st.session_state.user_id = uid
@@ -54,39 +54,47 @@ if "uid" in st.query_params and st.session_state.user_id is None:
         st.session_state.page = "prefs"
 
 # ================================================================
-# 1. 顶部全局行 (Top Row) —— GPS | Language | Voice
+# 1. 頂部全局行 (Top Row) —— 僅在 Hotspot (已登入/已填偏好) 或 Chat 頁面顯示
 # ================================================================
-_, top_gps, top_lang, top_voice = st.columns([6, 1, 2, 1.5])
+is_hotspot_or_chat = (st.session_state.page == "chat") or (st.session_state.page == "start" and st.session_state.prefs)
 
-with top_gps:
-    if st.button("📡 GPS", use_container_width=True, key="top_gps_btn"):
-        st.session_state.requesting_gps = True
-        st.rerun()
+if is_hotspot_or_chat:
+    _, top_gps, top_lang, top_voice = st.columns([6, 1, 2, 1.5])
 
-with top_lang:
-    st.session_state.language = st.selectbox(
-        "Language",
-        options=list(LANGS.keys()),
-        format_func=lambda k: LANGS[k],
-        index=list(LANGS.keys()).index(st.session_state.language),
-        label_visibility="collapsed",
-        key="top_lang_select"
-    )
+    with top_gps:
+        if st.button("📡 GPS", use_container_width=True, key="top_gps_btn"):
+            st.session_state.requesting_gps = True
+            st.rerun()
 
-with top_voice:
-    st.session_state.voice_enabled = st.toggle(
-        "🔊 Voice", 
-        value=st.session_state.voice_enabled, 
-        key="top_voice_toggle"
-    )
+    with top_lang:
+        st.session_state.language = st.selectbox(
+            "Language",
+            options=list(LANGS.keys()),
+            format_func=lambda k: LANGS[k],
+            index=list(LANGS.keys()).index(st.session_state.language),
+            label_visibility="collapsed",
+            key="top_lang_select"
+        )
 
-st.divider()
+    with top_voice:
+        st.session_state.voice_enabled = st.toggle(
+            "🔊 Voice", 
+            value=st.session_state.voice_enabled, 
+            key="top_voice_toggle"
+        )
 
-# 全局 GPS 获取逻辑
+    st.divider()
+
+# 全局 GPS 獲取邏輯 (動態更新，不強制寫死紀錄)
+
+# 全局 GPS 獲取邏輯
 if st.session_state.requesting_gps:
     from streamlit_js_eval import get_geolocation
+    
     with st.spinner("📍 Asking browser for location..."):
+        # 💡 去掉所有参数，恢复最纯净的调用
         location = get_geolocation()
+        
     if location:
         if 'error' in location:
             st.error(f"GPS Error: {location['error']}")
@@ -94,14 +102,14 @@ if st.session_state.requesting_gps:
         elif 'coords' in location:
             lat = location['coords']['latitude']
             lon = location['coords']['longitude']
+            
+            # 直接覆盖旧坐标
             st.session_state.gps = {"lat": lat, "lon": lon}
-            st.session_state.pending = f"What are the top attractions near my location (lat={lat:.4f}, lon={lon:.4f})?"
             st.session_state.requesting_gps = False
-            st.session_state.page = "chat" 
             st.rerun()
 
 # ================================================================
-# 2. 左侧边栏 (Sidebar) —— 仅在 Chat 页面出现
+# 2. 左側邊欄 (Sidebar) —— 僅在 Chat 頁面出現
 # ================================================================
 if st.session_state.page == "chat":
     with st.sidebar:
@@ -145,14 +153,14 @@ if st.session_state.page == "chat":
                 st.rerun()
 
 # ================================================================
-# 3. 主页面路由 (Main Routing)
+# 3. 主頁面路由 (Main Routing)
 # ================================================================
 
-# ---------------------------------------------------------------- PAGE 1: START (动态首页)
+# ---------------------------------------------------------------- PAGE 1: START (動態首頁)
 if st.session_state.page == "start":
     
-    # 未登录状态
-    if not st.session_state.user_id:
+    # 情況 A：未登入，且沒有 Guest 偏好記錄 (純登入/註冊引導頁)
+    if not st.session_state.user_id and not st.session_state.prefs:
         st.title("🌍 Welcome to AI Travel Agent")
         st.write("Your intelligent travel companion. Please choose how to proceed.")
         
@@ -169,15 +177,16 @@ if st.session_state.page == "start":
                 st.session_state.page = "prefs"      
                 st.rerun()
                 
-    # 已登录状态
+    # 情況 B：已登入 或 Guest 已填偏好 (Hotspot 頁面)
     else:
+        # 動態獲取顯示名稱
+        display_name = st.session_state.username or st.session_state.user_id or "Guest"
         st.title("🌍 Welcome Back!")
-        st.write(f"Ready for your next adventure, **{st.session_state.user_id}**?")
+        st.write(f"Ready for your next adventure, **{display_name}**?")
         
         st.divider()
         st.subheader("🔥 Recently / Hotspots")
         st.info("Click below to jump right into your chat.")
-        
         
         colA, colB, colC = st.columns([2, 2, 1])
         with colA:
@@ -192,7 +201,7 @@ if st.session_state.page == "start":
                 st.session_state.page = "prefs"
                 st.rerun()
         with colC:
-            if st.button("🚪 Log Out", use_container_width=True):
+            if st.button("🚪 Log Out / Exit", use_container_width=True):
                 st.query_params.clear()
                 st.session_state.clear()
                 st.rerun()
@@ -212,7 +221,6 @@ elif st.session_state.page == "login":
                 st.session_state.username = res["username"] 
                 st.session_state.prefs = res["prefs"]
                 st.query_params["uid"] = res["uid"]
-                # 登录成功：直接回专属首页
                 st.session_state.page = "start"
                 st.rerun()
             else:
@@ -246,7 +254,6 @@ elif st.session_state.page == "register":
                     st.session_state.user_id = res["uid"]
                     st.session_state.username = res["username"] 
                     st.query_params["uid"] = res["uid"]
-                    # 注册成功：去填偏好
                     st.session_state.page = "prefs"
                     st.rerun()
                 else:
@@ -283,7 +290,7 @@ elif st.session_state.page == "prefs":
             if st.session_state.user_id: 
                 save_profile(st.session_state.user_id, prefs)
             
-            # 填完偏好，跳回专属首页（让用户看到 Hotspots 并点进去）
+            # 填完偏好，跳回專屬首頁 (Hotspot)
             st.session_state.page = "start"
             st.rerun()
     st.stop()
@@ -307,7 +314,6 @@ elif st.session_state.page == "chat":
         st.session_state.messages.append({"role": "assistant", "content": reply})
         st.rerun()
 
-    # 如果 messages 为空，初始化一条欢迎语
     if not st.session_state.messages:
         st.session_state.messages = [{
             "role": "assistant",
