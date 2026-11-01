@@ -4,7 +4,7 @@ import time
 from typing import Any
 import requests
 from geopy.geocoders import Nominatim
-
+from kb import search_knowledge_base
 from config import (
     SEARCH_API_URL, SEARCH_API_KEY, SEARCH_TIMEOUT,
     GEOAPIFY_API_KEY, GEOAPIFY_API_URL,
@@ -234,9 +234,11 @@ def nominatim_geocode(address: str, lang: str = DEFAULT_LANG) -> dict:
 
 
 # ---------------------------------------------------------------- dispatcher
-def dispatch_tool(name: str, args: dict[str, Any]) -> dict:
+def dispatch_tool(name: str, args: dict[str, Any], language: str = None) -> dict:
     """Route a tool call from the LLM to the correct Python function."""
     try:
+        if name == "search_knowledge_base":
+            return search_knowledge_base(query=args.get("query", ""), lang=language)
         if name == "search_web":
             return search_web(**args)
         if name == "compare_hotel_prices":

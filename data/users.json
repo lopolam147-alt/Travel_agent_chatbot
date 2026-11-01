@@ -1,0 +1,22 @@
+{
+  "lpl": {
+    "uid": "589aafa6",
+    "password": "c7e11289908d63971d718f748a867907dace24ea24ed61d378519cad8a61d21d",
+    "prefs": {
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [],
+      "home_city": ""
+    }
+  },
+  "lpl1": {
+    "uid": "8facb390",
+    "password": "fa45f47a3cd57b3b8b83327e63bad8c082e0969309040fd5c40567752d682e8f",
+    "prefs": {
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [],
+      "home_city": ""
+    }
+  }
+}
