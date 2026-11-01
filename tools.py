@@ -52,33 +52,33 @@ def search_web(query: str, gl: str = "us", hl: str = DEFAULT_LANG) -> dict:
     )
 
 
-def compare_hotel_prices(destination: str, checkin: str = "", checkout: str = "",
-                         currency: str = "USD") -> dict:
-    """Return live hotel prices via Serper's /hotels endpoint."""
-    if not SEARCH_API_KEY:
-        return {"error": "SEARCH_API_KEY not configured"}
-    q = f"hotels in {destination}"
-    if checkin:
-        q += f" from {checkin}"
-    if checkout:
-        q += f" to {checkout}"
-    data = _post_json(
-        f"{SEARCH_API_URL}/hotels",
-        {"q": q, "gl": "us", "hl": "en", "currency": currency},
-        _serper_headers(),
-    )
-    # Trim to essential fields to keep the LLM prompt small
-    if "hotels" in data and isinstance(data["hotels"], list):
-        data["hotels"] = [
-            {
-                "name": h.get("name"),
-                "price": h.get("price") or h.get("totalPrice"),
-                "rating": h.get("rating"),
-                "link": h.get("link"),
-            }
-            for h in data["hotels"][:8]
-        ]
-    return data
+def compare_hotel_prices(destination: str, checkin: str = None, checkout: str = None) -> str:
+    """
+    Search live hotel prices and information for a destination using TripAdvisor.
+    """
+    url = "https://tripadvisor16.p.rapidapi.com/api/v1/hotels/searchHotels"
+    
+    # Map parameters based on your TripAdvisor curl command
+    querystring = {
+        "query": destination,
+        "pageNumber": "1",
+        "currencyCode": "USD"
+    }
+
+    headers = {
+        "x-rapidapi-host": TRIPADVISOR_API_HOST,
+        "x-rapidapi-key": TRIPADVISOR_API_KEY
+    }
+
+    try:
+        response = requests.get(url, headers=headers, params=querystring)
+        response.raise_for_status()
+        data = response.json()
+        
+        # Return results as a string for the LLM agent to parse
+        return str(data)
+    except Exception as e:
+        return f"Failed to retrieve hotel information: {str(e)}"
 
 
 def compare_flight_prices(origin: str, destination: str, date: str = "") -> dict:
