@@ -18,5 +18,15 @@
       "interests": [],
       "home_city": ""
     }
+  },
+  "hin": {
+    "uid": "42f9f3a4",
+    "password": "9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0",
+    "prefs": {
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [],
+      "home_city": ""
+    }
   }
 }

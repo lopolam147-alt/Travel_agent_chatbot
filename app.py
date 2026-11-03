@@ -2,6 +2,7 @@
 from __future__ import annotations
 import os
 import tempfile
+import json  # 新增
 import streamlit as st
 
 from agent import run_agent
@@ -10,7 +11,25 @@ from voice import text_to_speech, speech_to_text
 from auth import login_user, register_user, save_profile, load_profile, get_username
 from kb import get_personalized_hotspots
 
-# ---------------------------------------------------------------- setup
+# --- 新增 JSON 讀寫函式 ---
+def get_history_filename(uid):
+    return f"{uid}_history.json" if uid else "guest_history.json"
+
+def load_chat_history(uid):
+    file_name = get_history_filename(uid)
+    if os.path.exists(file_name):
+        try:
+            with open(file_name, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return []
+    return []
+
+def save_chat_history(uid, messages):
+    with open(get_history_filename(uid), "w", encoding="utf-8") as f:
+        json.dump(messages, f, ensure_ascii=False, indent=4)
+# --------------------------
+
 st.set_page_config(
     page_title="Travel Agent",
     page_icon="✈️",
@@ -38,7 +57,7 @@ defaults = {
     "messages": [], "prefs": None, "language": DEFAULT_LANG,
     "pending": None, "gps": None, "voice_enabled": True,
     "requesting_gps": False, "page": "start", "user_id": None, 
-    "username": None,
+    "username": None, "history_loaded": False, # 新增 history_loaded
 }
 for k, v in defaults.items():
     st.session_state.setdefault(k, v)
@@ -143,6 +162,18 @@ if st.session_state.page == "chat":
             st.rerun()
 
         st.divider()
+        # --- 新增：清空對話紀錄按鈕 ---
+        if st.button("🗑️ Clear Chat History", use_container_width=True):
+            # 1. 恢復預設的歡迎訊息
+            st.session_state.messages = [{
+                "role": "assistant",
+                "content": f"👋 Hi! I'll plan your trips with a *{st.session_state.prefs['travel_style']}* style. Where would you like to go?",
+            }]
+            # 2. 將乾淨的狀態覆寫進 JSON 存檔中
+            save_chat_history(st.session_state.user_id, st.session_state.messages)
+            # 3. 重新整理畫面
+            st.rerun()
+        # ---------------------------
         if st.button("⬅ Back to Background Page", use_container_width=True):
             st.session_state.page = "start"
             st.rerun()
@@ -308,11 +339,21 @@ elif st.session_state.page == "chat":
     if st.session_state.prefs is None:
         st.session_state.page = "prefs"
         st.rerun()
+
+    if not st.session_state.history_loaded:
+        saved_messages = load_chat_history(st.session_state.user_id)
+        if saved_messages:
+            st.session_state.messages = saved_messages
+        elif not st.session_state.messages:
+            st.session_state.messages = [{"role": "assistant", "content": f"👋 Hi! I'll plan your trips with a *{st.session_state.prefs['travel_style']}* style. Where would you like to go?"}]
+        st.session_state.history_loaded = True
         
     if st.session_state.pending:
         user_text = st.session_state.pending
         st.session_state.pending = None
         st.session_state.messages.append({"role": "user", "content": user_text})
+        save_chat_history(st.session_state.user_id, st.session_state.messages) # 新增這行：儲存快捷指令的提問
+
         with st.spinner("Thinking…"):
             reply = run_agent(
                 messages=st.session_state.messages,
@@ -320,13 +361,9 @@ elif st.session_state.page == "chat":
                 language=st.session_state.language,
             )
         st.session_state.messages.append({"role": "assistant", "content": reply})
+        save_chat_history(st.session_state.user_id, st.session_state.messages) # 新增這行：儲存快捷指令的回覆
         st.rerun()
 
-    if not st.session_state.messages:
-        st.session_state.messages = [{
-            "role": "assistant",
-            "content": f"👋 Hi! I'll plan your trips with a *{st.session_state.prefs['travel_style']}* style. Where would you like to go?",
-        }]
 
     chat_col, side_col = st.columns([3, 1], gap="large")
 
@@ -355,6 +392,7 @@ elif st.session_state.page == "chat":
 
     if user_input:
         st.session_state.messages.append({"role": "user", "content": user_input})
+        save_chat_history(st.session_state.user_id, st.session_state.messages)
         with chat_col:
             with st.chat_message("user"):
                 st.markdown(user_input)
@@ -368,6 +406,7 @@ elif st.session_state.page == "chat":
                 st.markdown(reply)
 
         st.session_state.messages.append({"role": "assistant", "content": reply})
+        save_chat_history(st.session_state.user_id, st.session_state.messages)
 
         if st.session_state.voice_enabled:
             try:
@@ -418,10 +457,3 @@ elif st.session_state.page == "hot_spots":
 
     st.stop()
 
-
-
-
-
-
-
-             
