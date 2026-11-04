@@ -352,7 +352,7 @@ elif st.session_state.page == "chat":
         user_text = st.session_state.pending
         st.session_state.pending = None
         st.session_state.messages.append({"role": "user", "content": user_text})
-        save_chat_history(st.session_state.user_id, st.session_state.messages) # 新增這行：儲存快捷指令的提問
+        save_chat_history(st.session_state.user_id, st.session_state.messages)
 
         with st.spinner("Thinking…"):
             reply = run_agent(
@@ -361,34 +361,41 @@ elif st.session_state.page == "chat":
                 language=st.session_state.language,
             )
         st.session_state.messages.append({"role": "assistant", "content": reply})
-        save_chat_history(st.session_state.user_id, st.session_state.messages) # 新增這行：儲存快捷指令的回覆
+        save_chat_history(st.session_state.user_id, st.session_state.messages)
         st.rerun()
-
 
     chat_col, side_col = st.columns([3, 1], gap="large")
 
     with chat_col:
+        # 1. 渲染历史消息
         for m in st.session_state.messages:
             with st.chat_message(m["role"], avatar="✈️" if m["role"] == "assistant" else None):
                 st.markdown(m["content"])
 
-    user_input = st.chat_input("Ask about hotels, flights, places, itineraries…")
+        # 2. 语音输入（表单包裹，提交后自动清空）
+        with st.form("voice_form", clear_on_submit=True):
+            audio = st.audio_input("🎤 Record your question")
+            submitted = st.form_submit_button("📤 Send Voice", use_container_width=False)
 
-    with chat_col:
-        with st.expander("🎤 Voice input", expanded=False):
-            audio = st.audio_input("Record a question")
-            if audio is not None:
-                with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
-                    f.write(audio.read())
-                    tmp_path = f.name
-                with st.spinner("Transcribing…"):
-                    text = speech_to_text(tmp_path, language=st.session_state.language)
-                os.unlink(tmp_path)
-                if text:
-                    st.session_state.pending = text
-                    st.rerun()
-                else:
-                    st.warning("Couldn't understand the audio.")
+        if submitted and audio is not None:
+            audio_bytes = audio.read()
+
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
+                f.write(audio_bytes)
+                tmp_path = f.name
+
+            with st.spinner("Transcribing…"):
+                text = speech_to_text(tmp_path, language=st.session_state.language)
+            os.unlink(tmp_path)
+
+            if text:
+                st.session_state.pending = text
+                st.rerun()
+            else:
+                st.warning("Couldn't understand the audio.")
+
+    # 3. 文字输入
+    user_input = st.chat_input("Ask about hotels, flights, places, itineraries…")
 
     if user_input:
         st.session_state.messages.append({"role": "user", "content": user_input})

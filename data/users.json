@@ -9,6 +9,18 @@
       "home_city": ""
     }
   },
+  "12345": {
+    "uid": "5994471a",
+    "password": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+    "prefs": {
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [
+        "food"
+      ],
+      "home_city": ""
+    }
+  },
   "lpl1": {
     "uid": "8facb390",
     "password": "fa45f47a3cd57b3b8b83327e63bad8c082e0969309040fd5c40567752d682e8f",

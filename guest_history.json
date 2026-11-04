@@ -1,0 +1,14 @@
+[
+    {
+        "role": "assistant",
+        "content": "👋 Hi! I'll plan your trips with a *budget* style. Where would you like to go?"
+    },
+    {
+        "role": "user",
+        "content": "testing testing"
+    },
+    {
+        "role": "assistant",
+        "content": "I'm here and ready to help! 🎧\n\nTo get started on your weekend trip, I just need a couple of details:\n\n- **Where do you want to go?** (destination city)\n- **Where are you traveling from?** (your home city / airport)\n- **What weekend dates?** (or just tell me the month and I'll find options)\n\nSince you're a budget traveler, I'll focus on affordable hotels and flights, plus free or low-cost sightseeing. Just let me know and I'll pull live prices for you! ✈️🏨"
+    }
+]
