@@ -13,7 +13,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-data/users.json
-
-.json
-.sqlite3
+data/
+.vscode/
+.chroma/
