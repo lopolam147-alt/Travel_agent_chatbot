@@ -1,14 +1,25 @@
 [
     {
         "role": "assistant",
-        "content": "👋 Hi! I'll plan your trips with a *budget* style. Where would you like to go?"
+        "content": "👋 Hi! I'll plan your trips with a *budget* style. Where would you like to go?",
+        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tts_1793895595170.mp3"
     },
     {
         "role": "user",
-        "content": "testing testing"
+        "content": "hi"
     },
     {
         "role": "assistant",
-        "content": "I'm here and ready to help! 🎧\n\nTo get started on your weekend trip, I just need a couple of details:\n\n- **Where do you want to go?** (destination city)\n- **Where are you traveling from?** (your home city / airport)\n- **What weekend dates?** (or just tell me the month and I'll find options)\n\nSince you're a budget traveler, I'll focus on affordable hotels and flights, plus free or low-cost sightseeing. Just let me know and I'll pull live prices for you! ✈️🏨"
+        "content": "Hi there! 👋 I'd love to help you plan a weekend getaway.\n\nTo get started, could you tell me:\n\n- **Where would you like to go?** (destination city)\n- **Where are you traveling from?** (your home city / airport)\n- **What dates?** (or just the weekend you have in mind)\n\nOnce I have these, I can pull live flight and hotel prices and build you a budget-friendly day-by-day itinerary. 😊",
+        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tts_1793895724055.mp3"
+    },
+    {
+        "role": "user",
+        "content": "from hk to jp,16 july, 10 day"
+    },
+    {
+        "role": "assistant",
+        "content": "Here's what I found for **Hong Kong → Japan, departing July 16** (round-trip estimates):\n\n| Route | Cheapest seen (round-trip) | Notes |\n|-------|---------------------------|-------|\n| HKG → **Tokyo** (NRT/HND) | from ~**US$243** | ~4.5 hr flight; Cathay, HK Express, etc. |\n| HKG → **Osaka** (KIX) | from ~**US$214** | ~3.5 hr flight; often the cheapest option |\n\n*Prices are live search results and may vary by booking date — treat as a starting reference.*\n\nBefore I build your **10-day budget itinerary** and pull hotel prices, I just need to confirm:\n\n1. **Destination:** Tokyo, Osaka, or a mix (e.g., Tokyo + Osaka + Kyoto)?\n2. **Trip length:** Confirm **10 days** (July 16–26)? Your profile says *weekend*, so I want to be sure.\n3. **Return date:** Is July 26 correct?\n\nOnce you confirm, I'll pull live hotel prices and map out a day-by-day plan. 😊\n\n💡 Tip: You can copy a hotel/flight name and click **Book Hotel** or **Book Ticket** in the sidebar to proceed.",
+        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tts_1793895879749.mp3"
     }
 ]

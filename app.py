@@ -336,6 +336,8 @@ elif st.session_state.page == "prefs":
 
 # ---------------------------------------------------------------- PAGE 5: CHATBOT
 elif st.session_state.page == "chat":
+    import re
+
     if st.session_state.prefs is None:
         st.session_state.page = "prefs"
         st.rerun()
@@ -347,13 +349,29 @@ elif st.session_state.page == "chat":
         elif not st.session_state.messages:
             st.session_state.messages = [{"role": "assistant", "content": f"👋 Hi! I'll plan your trips with a *{st.session_state.prefs['travel_style']}* style. Where would you like to go?"}]
         st.session_state.history_loaded = True
-        
-    if st.session_state.pending:
-        user_text = st.session_state.pending
-        st.session_state.pending = None
-        st.session_state.messages.append({"role": "user", "content": user_text})
-        save_chat_history(st.session_state.user_id, st.session_state.messages)
 
+    # 清理函数：专用于语音合成前去掉 emoji、星号、下划线、反引号
+    def clean_for_tts(text: str) -> str:
+        emoji_pattern = re.compile(
+            "["
+            "\U0001F600-\U0001F64F"
+            "\U0001F300-\U0001F5FF"
+            "\U0001F680-\U0001F6FF"
+            "\U0001F1E0-\U0001F1FF"
+            "\U00002702-\U000027B0"
+            "\U000024C2-\U0001F251"
+            "]+", flags=re.UNICODE
+        )
+        text = emoji_pattern.sub(r'', text)
+        text = re.sub(r'\*+', '', text)
+        text = re.sub(r'_+', '', text)
+        text = re.sub(r'`+', '', text)
+        text = re.sub(r'\s+', ' ', text).strip()
+        return text
+
+    def process_and_reply(text, is_voice=False):
+        st.session_state.messages.append({"role": "user", "content": text})
+        save_chat_history(st.session_state.user_id, st.session_state.messages)
         with st.spinner("Thinking…"):
             reply = run_agent(
                 messages=st.session_state.messages,
@@ -367,60 +385,52 @@ elif st.session_state.page == "chat":
     chat_col, side_col = st.columns([3, 1], gap="large")
 
     with chat_col:
-        # 1. 渲染历史消息
-        for m in st.session_state.messages:
+        # 1. 渲染历史消息 + 播放语音按钮
+        for i, m in enumerate(st.session_state.messages):
             with st.chat_message(m["role"], avatar="✈️" if m["role"] == "assistant" else None):
+                # ★ 显示时保留原始文本（含 emoji、星号）
                 st.markdown(m["content"])
+                if m["role"] == "assistant":
+                    if m.get("audio") is not None:
+                        st.audio(m["audio"], format="audio/mp3")
+                    else:
+                        btn_key = f"tts_{i}_{hash(m['content'])}"
+                        if st.button("🔊 播放语音", key=btn_key):
+                            # ★ 语音合成前清理文本（去掉 emoji、星号等）
+                            tts_text = clean_for_tts(m["content"])
+                            audio_data = None
+                            if st.session_state.get("voice_enabled", False):
+                                try:
+                                    audio_data = text_to_speech(tts_text, language=st.session_state.language)
+                                except Exception:
+                                    audio_data = None
+                            st.session_state.messages[i]["audio"] = audio_data
+                            save_chat_history(st.session_state.user_id, st.session_state.messages)
+                            st.rerun()
 
-        # 2. 语音输入（表单包裹，提交后自动清空）
+        # 2. 语音输入：录音框 + 发送按钮
         with st.form("voice_form", clear_on_submit=True):
             audio = st.audio_input("🎤 Record your question")
-            submitted = st.form_submit_button("📤 Send Voice", use_container_width=False)
+            voice_submitted = st.form_submit_button("📤 Send Voice", use_container_width=False)
 
-        if submitted and audio is not None:
+        if voice_submitted and audio is not None:
             audio_bytes = audio.read()
-
             with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
                 f.write(audio_bytes)
                 tmp_path = f.name
-
             with st.spinner("Transcribing…"):
                 text = speech_to_text(tmp_path, language=st.session_state.language)
             os.unlink(tmp_path)
 
             if text:
-                st.session_state.pending = text
-                st.rerun()
+                process_and_reply(text, is_voice=True)
             else:
                 st.warning("Couldn't understand the audio.")
 
     # 3. 文字输入
     user_input = st.chat_input("Ask about hotels, flights, places, itineraries…")
-
     if user_input:
-        st.session_state.messages.append({"role": "user", "content": user_input})
-        save_chat_history(st.session_state.user_id, st.session_state.messages)
-        with chat_col:
-            with st.chat_message("user"):
-                st.markdown(user_input)
-            with st.chat_message("assistant", avatar="✈️"):
-                with st.spinner("Thinking…"):
-                    reply = run_agent(
-                        messages=st.session_state.messages,
-                        prefs=st.session_state.prefs,
-                        language=st.session_state.language,
-                    )
-                st.markdown(reply)
-
-        st.session_state.messages.append({"role": "assistant", "content": reply})
-        save_chat_history(st.session_state.user_id, st.session_state.messages)
-
-        if st.session_state.voice_enabled:
-            try:
-                mp3 = text_to_speech(reply, language=st.session_state.language)
-                st.audio(mp3, format="audio/mp3")
-            except Exception as exc:
-                st.caption(f"_(TTS unavailable: {exc})_")
+        process_and_reply(user_input, is_voice=False)
 
 # ---------------------------------------------------------------- PAGE 6: HOT SPOTS (Personalized Recommendations)
 elif st.session_state.page == "hot_spots":
