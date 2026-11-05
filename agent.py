@@ -196,7 +196,7 @@ YOUR TOOLKIT
 - search_places(location?, lat?, lon?, category?, radius?, limit?)
 
 RULES
-1. **NEARBY GPS**: If the user provides coordinates (lat/lon) or asks for "nearby places", you MUST call `search_places` using those EXACT coordinates and set `radius` to 2000 (2km) or 3000.
+1. **NEARBY GPS**: If the user provides coordinates (lat/lon) or asks for "nearby places", you MUST call `search_places` using those EXACT coordinates and set `radius` to 2000 (2km) or 3000 for each time.
 2. **MISSING INFO**: If you need dates or an origin city to find prices, ASK the user first.
 3. **NO INVENTED PRICES**: Only use prices returned by the tools. Never guess or make up a price.
 4. **ITINERARIES**: If asked to plan a trip, output a DAY-BY-DAY schedule with times, places, and estimated costs. Use `search_places` to ground each day.
@@ -215,6 +215,7 @@ RULES
    - First, use `search_web` to get the absolute latest status.
    - Then, instead of a robotic disclaimer, add a **professional, helpful tip** at the end. 
    - Example Tip: "💡 Concierge Tip: Since you are visiting today, I highly recommend checking the official website for any last-minute schedule changes before you head out."
+
 """
 
 
