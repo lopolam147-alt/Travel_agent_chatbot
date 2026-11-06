@@ -21,5 +21,23 @@
         "role": "assistant",
         "content": "Here's what I found for **Hong Kong → Japan, departing July 16** (round-trip estimates):\n\n| Route | Cheapest seen (round-trip) | Notes |\n|-------|---------------------------|-------|\n| HKG → **Tokyo** (NRT/HND) | from ~**US$243** | ~4.5 hr flight; Cathay, HK Express, etc. |\n| HKG → **Osaka** (KIX) | from ~**US$214** | ~3.5 hr flight; often the cheapest option |\n\n*Prices are live search results and may vary by booking date — treat as a starting reference.*\n\nBefore I build your **10-day budget itinerary** and pull hotel prices, I just need to confirm:\n\n1. **Destination:** Tokyo, Osaka, or a mix (e.g., Tokyo + Osaka + Kyoto)?\n2. **Trip length:** Confirm **10 days** (July 16–26)? Your profile says *weekend*, so I want to be sure.\n3. **Return date:** Is July 26 correct?\n\nOnce you confirm, I'll pull live hotel prices and map out a day-by-day plan. 😊\n\n💡 Tip: You can copy a hotel/flight name and click **Book Hotel** or **Book Ticket** in the sidebar to proceed.",
         "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tts_1793895879749.mp3"
+    },
+    {
+        "role": "user",
+        "content": "你好你好"
+    },
+    {
+        "role": "assistant",
+        "content": "你好！😊 我幫你整理一下目前的需求：\n\n- **出發地**：香港（HKG）\n- **目的地**：日本\n- **出發日期**：7月16日\n- **行程長度**：10天\n\n不過要幫你安排行程同查酒店價格，仲有幾樣要確認：\n\n1. **想去邊個城市？** 東京、大阪，定係東京＋大阪＋京都咁玩？\n2. **回程日期**：7月26日啱唔啱？\n3. **行程長度**：你profile寫住「週末」，但今次係10天，想確認一下係咪真係10天？\n\n確認之後，我即刻幫你查即時酒店價格，再排一個每日行程俾你！😊\n\n💡 小提示：你可以複製酒店／航班名稱，然後喺側邊欄撳 **Book Hotel** 或 **Book Ticket** 繼續預訂。",
+        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tts_1793939375801.mp3"
+    },
+    {
+        "role": "user",
+        "content": "こんにちは"
+    },
+    {
+        "role": "assistant",
+        "content": "こんにちは！😊\n\nご旅行のご相談ですね。現在のご希望を整理すると：\n\n- **出発地**：香港（HKG）\n- **目的地**：日本\n- **出発日**：7月16日\n- **旅行日数**：10日間\n\n日程とホテル価格をご案内する前に、いくつか確認させてください：\n\n1. **行き先の都市**：東京・大阪、または東京＋大阪＋京都などの組み合わせはいかがですか？\n2. **帰国日**：7月26日でよろしいですか？\n3. **旅行日数**：プロフィールには「週末」とありますが、今回は10日間で間違いないですか？\n\nご確認いただければ、最新のホテル価格をお調べして、日別の旅程をご提案します！😊\n\n💡 ヒント：ホテルや航空券の名前をコピーして、サイドバーの **Book Hotel** または **Book Ticket** をクリックすると予約に進めます。",
+        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tts_1793939398072.mp3"
     }
 ]
