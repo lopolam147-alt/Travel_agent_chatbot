@@ -9,3 +9,5 @@ pydub>=0.25
 streamlit-js-eval
 chromadb>=0.4.0
 sentence-transformers>=2.2.2
+folium>=0.14.0
+streamlit-folium>=0.18.0

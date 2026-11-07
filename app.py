@@ -4,7 +4,10 @@ import os
 import tempfile
 import json  # 新增
 import streamlit as st
+import folium
 
+from streamlit_folium import st_folium
+from tools import geoapify_forward_geocode
 from agent import run_agent
 from config import DEFAULT_LANG
 from voice import text_to_speech, speech_to_text
@@ -37,6 +40,46 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+@st.dialog("🗺️ Search & Pin Your Location", width="large")
+def show_map_dialog():
+    # 1. 确定中心点
+    if st.session_state.gps:
+        center_lat = st.session_state.gps["lat"]
+        center_lon = st.session_state.gps["lon"]
+    else:
+        center_lat, center_lon = 22.3193, 114.1694
+        
+    st.markdown(f"**Current Coordinates:** `{center_lat:.4f}, {center_lon:.4f}`")
+    
+    # 2. 搜索框
+    search_query = st.text_input("Search a place (e.g. Tai Po, Paris)", key="dialog_map_search")
+    if search_query:
+        res = geoapify_forward_geocode(search_query)
+        if "error" not in res:
+            center_lat = res["lat"]
+            center_lon = res["lon"]
+            # 更新坐标
+            st.session_state.gps = {"lat": center_lat, "lon": center_lon}
+            st.success(f"Found: {res.get('formatted', search_query)}")
+        else:
+            st.warning("Place not found.")
+            
+    # 3. 渲染大地图
+    m = folium.Map(location=[center_lat, center_lon], zoom_start=14)
+    if st.session_state.gps:
+        folium.Marker([st.session_state.gps["lat"], st.session_state.gps["lon"]]).add_to(m)
+        
+    # 在弹窗里，地图可以设置得很高
+    map_data = st_folium(m, height=400, width="100%", key="dialog_map", return_on_hover=False)
+    
+    # 4. 捕获点击
+    if map_data and map_data.get("last_clicked"):
+        new_lat = map_data["last_clicked"]["lat"]
+        new_lon = map_data["last_clicked"]["lng"]
+        st.session_state.gps = {"lat": new_lat, "lon": new_lon}
+        st.success(f"📍 Location pinned: {new_lat:.4f}, {new_lon:.4f}")
+        st.rerun()
+
 # 注入全局 CSS
 st.markdown("""
     <style>
@@ -57,8 +100,10 @@ defaults = {
     "messages": [], "prefs": None, "language": DEFAULT_LANG,
     "pending": None, "gps": None, "voice_enabled": True,
     "requesting_gps": False, "page": "start", "user_id": None, 
-    "username": None, "history_loaded": False, # 新增 history_loaded
+    "username": None, "history_loaded": False, 
+    "top_gps_toggle": False, 
 }
+
 for k, v in defaults.items():
     st.session_state.setdefault(k, v)
 
@@ -79,10 +124,16 @@ if "uid" in st.query_params and st.session_state.user_id is None:
 is_hotspot_or_chat = (st.session_state.page == "chat") or (st.session_state.page == "start" and st.session_state.prefs)
 
 if is_hotspot_or_chat:
-    _, top_gps, top_lang, top_voice = st.columns([6, 1, 2, 1.5])
+    _, top_map, top_gps, top_lang, top_voice = st.columns([5, 1.5, 1, 2, 1.5])
+
+    with top_map:
+        if st.button("🗺️ Search your place", use_container_width=True, key="top_map_btn"):
+            show_map_dialog()
+            st.session_state.show_map = not st.session_state.get("show_map", False)
 
     with top_gps:
         if st.button("📡 GPS", use_container_width=True, key="top_gps_btn"):
+            st.session_state.gps = None
             st.session_state.requesting_gps = True
             st.rerun()
 
@@ -104,29 +155,33 @@ if is_hotspot_or_chat:
         )
 
     st.divider()
+    
+
 
 # 全局 GPS 獲取邏輯 (動態更新，不強制寫死紀錄)
-
-# 全局 GPS 獲取邏輯
 if st.session_state.requesting_gps:
     from streamlit_js_eval import get_geolocation
-    
     with st.spinner("📍 Asking browser for location..."):
-        # 💡 去掉所有参数，恢复最纯净的调用
         location = get_geolocation()
-        
+
     if location:
         if 'error' in location:
-            st.error(f"GPS Error: {location['error']}")
+            # Defer error display + toggle reset to the next run
             st.session_state.requesting_gps = False
+            st.session_state._reset_gps_toggle = True
+            st.session_state._gps_error_message = location['error']
+            st.rerun()
         elif 'coords' in location:
-            lat = location['coords']['latitude']
-            lon = location['coords']['longitude']
-            
-            # 直接覆盖旧坐标
-            st.session_state.gps = {"lat": lat, "lon": lon}
+            st.session_state.gps = {
+                "lat": location['coords']['latitude'],
+                "lon": location['coords']['longitude'],
+            }
             st.session_state.requesting_gps = False
             st.rerun()
+
+# Show any deferred error message (once)
+if "_gps_error_message" in st.session_state:
+    st.error(f"GPS Error: {st.session_state.pop('_gps_error_message')}")
 
 # ================================================================
 # 2. 左側邊欄 (Sidebar) —— 僅在 Chat 頁面出現
@@ -148,6 +203,9 @@ if st.session_state.page == "chat":
             else:
                 st.session_state.pending = "Suggest top attractions near a city — which city?"
             st.rerun()
+
+        
+                    
         if st.button("🗓️ Plan Itinerary", use_container_width=True):
             st.session_state.pending = "Please plan a day-by-day itinerary based on my profile. Ask me for the destination if I haven't provided one."
             st.rerun()
@@ -395,6 +453,11 @@ elif st.session_state.page == "chat":
         st.session_state.messages.append({"role": "assistant", "content": reply})
         save_chat_history(st.session_state.user_id, st.session_state.messages)
         st.rerun()
+
+    if st.session_state.pending:
+        text_to_send = st.session_state.pending
+        st.session_state.pending = None
+        process_and_reply(text_to_send, is_voice=False)
 
     chat_col, side_col = st.columns([3, 1], gap="large")
 

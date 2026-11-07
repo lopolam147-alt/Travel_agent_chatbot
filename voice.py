@@ -8,7 +8,6 @@ import time
 import edge_tts
 import speech_recognition as sr
 
-
 # ---------------------------------------------------------------- TTS
 VOICE_MAP = {
     "en": "en-US-JennyNeural",
@@ -34,7 +33,6 @@ def text_to_speech(text: str, language: str = "en") -> str:
     asyncio.run(_synthesize(text, voice, path))
     return path
 
-
 # ---------------------------------------------------------------- STT
 def speech_to_text(audio_file_path: str, language: str = "en") -> str:
     """Transcribe an audio file to text. Uses Google's free STT."""
@@ -47,3 +45,5 @@ def speech_to_text(audio_file_path: str, language: str = "en") -> str:
         return ""
     except sr.RequestError as exc:
         return f"Speech recognition error: {exc}"
+
+# May need to correct voice problem by here first
