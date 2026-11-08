@@ -8,7 +8,7 @@ import folium
 
 from streamlit_folium import st_folium
 from tools import geoapify_forward_geocode
-from agent import run_agent
+from agent import run_agent, translate_to_english
 from config import DEFAULT_LANG
 from voice import text_to_speech, speech_to_text
 from auth import login_user, register_user, save_profile, load_profile, get_username
@@ -419,11 +419,12 @@ elif st.session_state.page == "chat":
         "fr": "📤 Envoyer", "es": "📤 Enviar", "de": "📤 Senden", "ja": "📤 送信",
     }.get(lang, "📤 Send Voice")
     record_prompt = {
-        "en": "🎤 Record your question", "zh-CN": "🎤 录��你的问题", "zh-TW": "🎤 錄製你的問題",
+        "en": "🎤 Record your question", "zh-CN": "🎤 录制你的问题", "zh-TW": "🎤 錄製你的問題",
         "fr": "🎤 Enregistrez votre question", "es": "🎤 Graba tu pregunta", "de": "🎤 Zeichne deine Frage auf", "ja": "🎤 質問を録音",
     }.get(lang, "🎤 Record your question")
 
     def clean_for_tts(text: str) -> str:
+        original = text
         emoji_pattern = re.compile(
             "["
             "\U0001F600-\U0001F64F"
@@ -431,7 +432,7 @@ elif st.session_state.page == "chat":
             "\U0001F680-\U0001F6FF"
             "\U0001F1E0-\U0001F1FF"
             "\U00002702-\U000027B0"
-            "\U000024C2-\U0001F251"
+            "\U00002600-\U000026FF"
             "]+", flags=re.UNICODE
         )
         text = emoji_pattern.sub(r'', text)
@@ -439,6 +440,13 @@ elif st.session_state.page == "chat":
         text = re.sub(r'_+', '', text)
         text = re.sub(r'`+', '', text)
         text = re.sub(r'\s+', ' ', text).strip()
+        
+        print(f"[TTS DEBUG] Lang={lang} | Original: {original}")
+        print(f"[TTS DEBUG] Lang={lang} | Cleaned: {text}")
+        
+        if len(text) < 2:
+            print("[TTS DEBUG] Text too short after cleaning, falling back to original.")
+            return original
         return text
 
     def process_and_reply(text, is_voice=False):
@@ -476,11 +484,25 @@ elif st.session_state.page == "chat":
                             if st.session_state.get("voice_enabled", False):
                                 try:
                                     audio_data = text_to_speech(tts_text, language=st.session_state.language)
-                                except Exception:
+                                except Exception as e:
+                                    st.warning(f"⚠️ Voice synthesis failed for '{st.session_state.language}': {e}")
                                     audio_data = None
-                            st.session_state.messages[i]["audio"] = audio_data
-                            save_chat_history(st.session_state.user_id, st.session_state.messages)
-                            st.rerun()
+                                if audio_data is None and st.session_state.language != "en":
+                                    try:
+                                        audio_data = text_to_speech(tts_text, language="en")
+                                        if audio_data:
+                                            st.info("🔊 Played in English (fallback, your language is not supported by TTS).")
+                                    except Exception as e2:
+                                        st.warning(f"⚠️ Fallback to English also failed: {e2}")
+                                        audio_data = None
+                                if audio_data is None:
+                                    st.error("❌ Could not generate audio. Check if TTS engine supports this language or if voice is enabled.")
+                            else:
+                                st.warning("🔇 Voice is turned off. Enable it in the top bar.")
+                            if audio_data is not None:
+                                st.session_state.messages[i]["audio"] = audio_data
+                                save_chat_history(st.session_state.user_id, st.session_state.messages)
+                                st.rerun()
 
         # 语音输入：录音框 + 发送按钮
         with st.form("voice_form", clear_on_submit=True):
@@ -497,6 +519,10 @@ elif st.session_state.page == "chat":
             os.unlink(tmp_path)
 
             if text:
+                # ▼▼▼ NEW: Translate to English if interface language is English ▼▼▼
+                if st.session_state.language == "en":
+                    text = translate_to_english(text)
+                # ▲▲▲ END NEW ▲▲▲
                 process_and_reply(text, is_voice=True)
             else:
                 st.warning("Couldn't understand the audio.")

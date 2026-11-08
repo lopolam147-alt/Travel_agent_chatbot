@@ -281,3 +281,32 @@ def run_agent(messages: list[dict], prefs: dict | None = None,
             })
 
     return "Sorry — I couldn't finish that request within the tool budget. Could you narrow it down a bit?"
+
+def translate_to_english(text: str) -> str:
+    """将中文/中英混合文本翻译成纯英文，香港地名用标准英文名。"""
+    if not text or not text.strip():
+        return text
+    try:
+        resp = _client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": (
+                    "You are a translation assistant for a travel app. "
+                    "Translate the following text to English. "
+                    "For Hong Kong place names, use their common English names "
+                    "(e.g., 尖沙咀 -> Tsim Sha Tsui, 旺角 -> Mong Kok, "
+                    "銅鑼灣 -> Causeway Bay, 中環 -> Central, "
+                    "油麻地 -> Yau Ma Tei, 九龍 -> Kowloon). "
+                    "Output ONLY the translated English text. No extra words."
+                )},
+                {"role": "user", "content": text},
+            ],
+            temperature=0.0,
+            max_tokens=200,
+        )
+        english = resp.choices[0].message.content.strip()
+        print(f"[TRANSLATE] '{text}' -> '{english}'")
+        return english
+    except Exception as e:
+        print(f"[TRANSLATE ERROR] {e}")
+        return ""
