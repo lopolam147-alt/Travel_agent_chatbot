@@ -99,5 +99,21 @@
     {
         "role": "assistant",
         "content": "No worries at all — your English is perfectly understandable, and I can follow it fine. Spelling slips don't matter; I'll always confirm anything unclear with you. 🙂\n\nYou're welcome to keep using English voice input — no need to switch to Chinese. If a word ever comes through garbled, I'll just ask you to repeat or rephrase it.\n\nWhenever you're ready, the two things I need to start planning are:\n- **Where you're flying from** (home city / nearest airport)\n- **Your start date** (e.g. 2025-06-14)\n\nThen I'll pull live flight and hotel prices for **Beijing → Shanghai → Ma On Shan** and build your budget food itinerary."
+    },
+    {
+        "role": "user",
+        "content": "I'd like to book a hotel. Please recommend options and then guide me to the booking partner."
+    },
+    {
+        "role": "assistant",
+        "content": "I'd be glad to recommend hotels! I just need to know **which city** you want to stay in — you've mentioned several (Beijing, Shanghai, Ma On Shan, Tsim Sha Tsui, Causeway Bay, Mong Kok).\n\nAlso helpful:\n- **Check-in and check-out dates** (e.g. 2025-06-14 → 2025-06-16)\n\nTell me the city (and dates if you have them) and I'll pull live hotel prices with booking links right away."
+    },
+    {
+        "role": "user",
+        "content": "I'd like to book a hotel. Please recommend options and then guide me to the booking partner."
+    },
+    {
+        "role": "assistant",
+        "content": "I'd love to help you book a hotel — I just need to know **which city** you want to stay in, since you've mentioned several (Beijing, Shanghai, Ma On Shan, Tsim Sha Tsui, Causeway Bay, Mong Kok).\n\nPlease tell me:\n- **City** (e.g. \"Shanghai\")\n- **Dates** (check-in → check-out, e.g. 2025-06-14 → 2025-06-16) — optional, but it gives you accurate prices\n\nOnce you share the city, I'll pull live hotel prices with booking links right away."
     }
 ]

@@ -1,6 +1,7 @@
 """External API wrappers (Serper, Geoapify, Nominatim)."""
 from __future__ import annotations
 import time
+import urllib.parse
 from typing import Any
 import requests
 from geopy.geocoders import Nominatim
@@ -51,6 +52,31 @@ def search_web(query: str, gl: str = "us", hl: str = DEFAULT_LANG) -> dict:
         _serper_headers(),
     )
 
+def search_hotels(query: str) -> list | dict:
+    """Search hotels via TripAdvisor and ensure every hotel has a url."""
+    url = "https://tripadvisor16.p.rapidapi.com/api/v1/hotels/searchHotels"
+    querystring = {"query": query, "pageNumber": "1", "currencyCode": "USD"}
+    headers = {
+        "x-rapidapi-host": TRIPADVISOR_API_HOST,
+        "x-rapidapi-key": TRIPADVISOR_API_KEY
+    }
+    try:
+        response = requests.get(url, headers=headers, params=querystring, timeout=SEARCH_TIMEOUT)
+        response.raise_for_status()
+        data = response.json()
+        
+        # 假設 API 回傳結構中包含飯店清單（需根據實際 TripAdvisor 回傳格式調整）
+        # 這裡示範安全地提取並補上 url
+        hotels_list = data.get("data", []) if isinstance(data, dict) else []
+        
+        for hotel in hotels_list:
+            hotel_name = hotel.get("name", "Hotel")
+            if not hotel.get("url"):
+                hotel["url"] = f"https://www.tripadvisor.com/Search?q={urllib.parse.quote(hotel_name)}"
+                
+        return hotels_list
+    except Exception as e:
+        return {"error": f"Failed to search hotels: {str(e)}"}
 
 def compare_hotel_prices(destination: str, checkin: str = None, checkout: str = None) -> str:
     """
@@ -243,6 +269,8 @@ def dispatch_tool(name: str, args: dict[str, Any], language: str = None) -> dict
             return search_web(**args)
         if name == "compare_hotel_prices":
             return compare_hotel_prices(**args)
+        if name == "search_hotels":
+            return search_hotels(**args)
         if name == "compare_flight_prices":
             return compare_flight_prices(**args)
         if name == "search_shopping":

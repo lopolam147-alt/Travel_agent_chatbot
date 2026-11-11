@@ -40,5 +40,19 @@
       "interests": [],
       "home_city": ""
     }
+  },
+  "xxx": {
+    "uid": "cd2eb083",
+    "password": "cd2eb0837c9b4c962c22d2ff8b5441b7b45805887f051d39bf133b583baf6860",
+    "prefs": {
+      "travel_style": "comfort",
+      "trip_length": "1 week",
+      "interests": [
+        "food",
+        "art",
+        "adventure"
+      ],
+      "home_city": "Hong Kong"
+    }
   }
 }
