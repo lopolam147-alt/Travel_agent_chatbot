@@ -43,5 +43,61 @@
     {
         "role": "assistant",
         "content": "Ma On Shan it is — a relaxed New Territories area with harbourfront promenades and easy access to hiking and the MTR.\n\nTo find live prices and build your weekend plan, I need:\n\n- **Where are you flying from?** (your home city / nearest airport)\n- **Which weekend?** (check-in and check-out dates, e.g. 2025-06-14 → 2025-06-16)\n\nShare those and I'll get you flight + hotel deals and a day-by-day itinerary right away."
+    },
+    {
+        "role": "user",
+        "content": "I want to 33 days I want to eat a lot of things"
+    },
+    {
+        "role": "assistant",
+        "content": "It sounds like you're planning a **33-day food-focused trip** — that's a fun idea! But I need a bit of clarity to help you properly:\n\n- **Where do you want to go?** (You've mentioned several places — Tsim Sha Tsui, Causeway Bay, Mong Kok, Beijing, Shanghai, Ma On Shan. Which one(s) for this trip?)\n- **Where are you flying from?** (your home city / nearest airport)\n- **When do you want to start?** (a start date, e.g. 2025-06-14)\n\nFor example, you could ask: *\"Plan a 33-day food trip in Hong Kong and Shanghai starting 2025-06-14, flying from London.\"*\n\nOnce you confirm the destination(s), origin, and start date, I'll pull live flight and hotel prices and build a day-by-day food itinerary for you."
+    },
+    {
+        "role": "user",
+        "content": "I want to play three States and I want to eat a lot of"
+    },
+    {
+        "role": "assistant",
+        "content": "I want to make sure I plan the right trip for you — a few things are unclear:\n\n- **\"Three States\"** — do you mean three *cities/regions* (e.g. Hong Kong, Beijing, Shanghai)? Or three actual countries/states? Please name them.\n- **Where are you flying from?** (your home city / nearest airport)\n- **When?** (a start date, e.g. 2025-06-14)\n- **How long?** (e.g. a weekend, or the 33 days you mentioned earlier?)\n\nFor example, you could ask: *\"Plan a food-focused trip to Hong Kong, Beijing and Shanghai starting 2025-06-14, flying from London.\"*\n\nOnce you confirm the destinations, origin, and dates, I'll pull live flight and hotel prices and build a day-by-day food itinerary."
+    },
+    {
+        "role": "user",
+        "content": "I will go from Beijing to Shanghai and then come to Ma On Shan."
+    },
+    {
+        "role": "assistant",
+        "content": "Got it — so the route is **Beijing → Shanghai → Ma On Shan (Hong Kong)**. That's a great multi-city food trip! I just need two more things to pull live prices:\n\n- **Where are you flying from?** (your home city / nearest airport — i.e. how you get to Beijing first)\n- **When?** (a start date, e.g. 2025-06-14, and roughly how many days in each city)\n\nFor example: *\"Start in Beijing on 2025-06-14, 3 days Beijing, 3 days Shanghai, then Ma On Shan, flying from London.\"*\n\nOnce you share the origin and dates, I'll get you flight + hotel deals and a day-by-day food itinerary for all three stops."
+    },
+    {
+        "role": "user",
+        "content": "And at most, I only need it."
+    },
+    {
+        "role": "assistant",
+        "content": "I'm not quite sure what you mean by \"at most, I only need it\" — could you clarify? 🙂\n\nTo move forward, I just need these two things:\n\n- **Where are you flying from?** (your home city / nearest airport)\n- **When do you start?** (a date, e.g. 2025-06-14)\n\nFor example: *\"Fly from London, start in Beijing on 2025-06-14.\"*\n\nOnce I have those, I'll pull live flight and hotel prices for Beijing → Shanghai → Ma On Shan and build your food-focused itinerary."
+    },
+    {
+        "role": "user",
+        "content": "I want to eat free cake."
+    },
+    {
+        "role": "assistant",
+        "content": "Ha — free cake is a great goal! 🍰 But I can't guarantee free cake anywhere, and I don't have a tool that finds free food offers.\n\nHere's what I *can* do: once you tell me **where you're flying from** and **your start date**, I'll pull live flight and hotel prices for your Beijing → Shanghai → Ma On Shan route and build a budget food itinerary — including cheap eats and spots where free samples/tastings are common (markets, food halls, bakeries).\n\nSo, two quick questions:\n- **Where are you flying from?**\n- **When do you start?**"
+    },
+    {
+        "role": "user",
+        "content": "I'm not sure if I should switch to Chinese. Can you hear my English clearly?"
+    },
+    {
+        "role": "assistant",
+        "content": "Yes — your English is coming through clearly! No need to switch to Chinese. 🙂\n\nWhenever you're ready, just tell me:\n- **Where you're flying from** (your home city / nearest airport)\n- **Your start date** (e.g. 2025-06-14)\n\nThen I'll pull live flight and hotel prices for your **Beijing → Shanghai → Ma On Shan** route and build your budget food itinerary."
+    },
+    {
+        "role": "user",
+        "content": "Maybe it's my problem—sometimes I spell it wrong and you can still hear it correctly. Or maybe I should change the voice input code to use Chinese so that you can hear Chinese more clearly, rather than relying on English listening correction."
+    },
+    {
+        "role": "assistant",
+        "content": "No worries at all — your English is perfectly understandable, and I can follow it fine. Spelling slips don't matter; I'll always confirm anything unclear with you. 🙂\n\nYou're welcome to keep using English voice input — no need to switch to Chinese. If a word ever comes through garbled, I'll just ask you to repeat or rephrase it.\n\nWhenever you're ready, the two things I need to start planning are:\n- **Where you're flying from** (home city / nearest airport)\n- **Your start date** (e.g. 2025-06-14)\n\nThen I'll pull live flight and hotel prices for **Beijing → Shanghai → Ma On Shan** and build your budget food itinerary."
     }
 ]
