@@ -1,5 +1,6 @@
 """DeepSeek function-calling agent."""
 from __future__ import annotations
+import datetime
 import json
 from typing import Any
 
@@ -175,9 +176,11 @@ TOOL_SCHEMAS: list[dict] = [
 
 
 # ---------------------------------------------------------------- prompt
-def build_system_prompt(prefs: dict | None, language: str) -> str:
+def build_system_prompt(prefs: dict | None, language: str, gps: dict | None = None) -> str:
     prefs = prefs or {}
     interests = ", ".join(prefs.get("interests", [])) or "general sightseeing"
+    current_date = datetime.datetime.now().strftime("%Y-%m-%d")
+    gps_info = f"Lat {gps['lat']:.4f}, Lon {gps['lon']:.4f}" if gps else "Unknown"
     lang_map = {
     "en": "English", 
     "zh-CN": "Simplified Chinese", 
@@ -190,11 +193,15 @@ def build_system_prompt(prefs: dict | None, language: str) -> str:
     target_language = lang_map.get(language, "English")
     return f"""You are an expert AI Travel Agent.
 
+CURRENT DATE: {current_date}
+(You MUST use this exact date to calculate "today", "tomorrow", "next week", etc. Do not guess the year.)
+
 USER PROFILE
 - travel_style : {prefs.get('travel_style', 'unspecified')}
 - trip_length  : {prefs.get('trip_length', 'unspecified')}
 - interests    : {interests}
 - home_city    : {prefs.get('home_city') or 'unknown'}
+- current_gps  : {gps_info} 
 
 STRICT LANGUAGE RULE
 You MUST write your entire response in {target_language}. 
@@ -238,17 +245,19 @@ RULES
     - Whenever you mention, recommend, suggest, or discuss any hotel, you MUST provide its direct link in Markdown format, like this: [Hotel Name](URL). 
     Never output a hotel name without its corresponding link provided by the tool output. If the tool provides a URL, you must include it.
 11. **Current Date**
-    - Can you give date based on current time in the user's timezone? 
-    - If yes, please provide it in YYYY-MM-DD format. 
-    - If not, you can use the current date in UTC timezone.
+    - Based on current time history to give the date.
+12. **AUTO-DEPARTURE CITY**: 
+    - If the user asks for flights and their `home_city` is 'unknown', you MUST call `reverse_geocode(lat, lon)` using their `current_gps` coordinates to figure out their current city. 
+    - Use that city as the departure origin so you don't have to ask them.
+
 """
 
 
 # ---------------------------------------------------------------- agent
 def run_agent(messages: list[dict], prefs: dict | None = None,
-              language: str = DEFAULT_LANG, max_rounds: int = 6) -> str:
+              language: str = DEFAULT_LANG, gps: dict | None = None, max_rounds: int = 6) -> str:
     """Run a single assistant turn with tool calling."""
-    system_prompt = build_system_prompt(prefs, language)
+    system_prompt = build_system_prompt(prefs, language, gps)
     chat: list[dict[str, Any]] = [
         {"role": "system", "content": system_prompt},
         *messages,

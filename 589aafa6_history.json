@@ -5,94 +5,12 @@
     },
     {
         "role": "user",
-        "content": "I'd like to book a flight or attraction ticket. Please guide me."
+        "content": "I'd like to book a flight or attraction ticket. Please guide me.",
+        "timestamp": "2026-11-12 18:16:19"
     },
     {
         "role": "assistant",
-        "content": "Happy to help! To get you the right prices, I just need a couple of details:\n\n**For a flight ✈️**\n- Your **departure city** (or airport code)\n- Your **destination city**\n- Your **travel date** (optional — I can show general prices)\n\n**For an attraction ticket 🎟️**\n- The **attraction name** (e.g., \"Louvre Museum\", \"Colosseum\")\n- The **city** it's in\n- Your **visit date** (optional)\n\nWhich one would you like to start with — flight or attraction? And where are you headed?"
-    },
-    {
-        "role": "user",
-        "content": "Suggest top attractions near a city — which city?"
-    },
-    {
-        "role": "assistant",
-        "content": "I'd love to suggest some! Which city are you interested in? 🏙️\n\nJust tell me the city name (e.g., \"Paris\", \"Tokyo\", \"Rome\") and I'll pull up the top attractions nearby — with a budget-friendly angle since that's your travel style."
-    },
-    {
-        "role": "user",
-        "content": "Please plan a day-by-day itinerary based on my profile. Ask me for the destination if I haven't provided one."
-    },
-    {
-        "role": "assistant",
-        "content": "You haven't told me your destination yet — which city would you like to visit? 🌍\n\nOnce you share it, I'll build a **budget-friendly weekend itinerary** (day-by-day, with times, places, and estimated costs) tailored to general sightseeing. \n\nA couple of optional extras that help me fine-tune it:\n- **Travel dates** (or just \"this weekend\")\n- **Any must-see spots** you already have in mind\n\nWhere are we headed?"
-    },
-    {
-        "role": "user",
-        "content": "Suggest top attractions near a city — which city?"
-    },
-    {
-        "role": "assistant",
-        "content": "Which city would you like attractions for? 🏙️\n\nJust drop the city name (e.g., \"Paris\", \"Barcelona\", \"Bangkok\") and I'll list the top nearby sights — keeping it budget-friendly per your travel style."
-    },
-    {
-        "role": "user",
-        "content": "What are the top attractions near my location (lat=22.3036, lon=114.1801)?"
-    },
-    {
-        "role": "assistant",
-        "content": "You're in **Tsim Sha Tsui / Yau Ma Tei, Kowloon (Hong Kong)** 🏙️ — here are the top attractions within ~2 km, great for budget sightseeing:\n\n| Attraction | Area | Why go |\n|---|---|---|\n| **Avenue of Stars** (Bruce Lee, Anita Mui & McDull statues) | Tsim Sha Tsui waterfront | Free promenade + skyline views |\n| **Temple Street (廟街)** & its ornamental archway | Yau Ma Tei | Free night market — street food & bargains |\n| **Knutsford Terrace (諾士佛臺)** | Tsim Sha Tsui | Dining & nightlife lane |\n| **Kowloon Park Lookout (九龍公園瞭望台)** | Tsim Sha Tsui | Free park + viewpoint |\n| **Chungking Mansions** | Nathan Road | Famous budget-eats & cultural landmark |\n| **Kin Wan Street viewpoint** | Yau Tsim Mong | City viewpoint |\n| **Yan Fung Street** (public art/sculpture) | Kowloon City District | Quick photo stop |\n\n💡 **Budget tip:** Most of these are **free** to visit — perfect for a weekend wander. The Avenue of Stars → Kowloon Park → Temple Street route makes an easy, low-cost half-day loop.\n\nWould you like me to turn this into a **day-by-day weekend itinerary** with times and estimated costs? Just let me know your dates."
-    },
-    {
-        "role": "user",
-        "content": "Tell me more details about Historic Old Town Museum & Walk and how to plan a visit there."
-    },
-    {
-        "role": "assistant",
-        "content": "There isn't a specific attraction called **\"Historic Old Town Museum & Walk\"** near your location — but I think you may be referring to one of two things. Here's what actually exists nearby, and how to plan a visit:\n\n## 🏛️ Closest match: Hong Kong Museum of History\n📍 100 Chatham Road South, Tsim Sha Tsui East (~1 km from you)\n- **Open:** Mon & Wed–Fri 10am–6pm; Sat–Sun 10am–7pm; **closed Tuesdays**\n- **Admission:** Free for permanent exhibitions\n- **Highlights:** The famous \"Hong Kong Story\" galleries — a great, low-cost way to understand the city's history\n- **Budget tip:** Free English guided tours run on weekends & public holidays\n\n## 🚶 Or: \"Old Town Central\" heritage walk\nIf you meant the *walking* experience, **Old Town Central** (Central district, across the harbour) is Hong Kong's classic heritage neighbourhood — a self-guided stroll through temples, colonial buildings, and street art. It's free and pairs perfectly with your **art + shopping** interests.\n\n## Suggested half-day plan (budget-friendly)\n| Time | Activity | Cost |\n|---|---|---|\n| 10:00 | Hong Kong Museum of History (Hong Kong Story) | Free |\n| 12:30 | Lunch at a cha chaan teng nearby | ~HK$50 |\n| 14:00 | Walk to Hong Kong Museum of Art (Avenue of Stars) | Free entry |\n| 16:00 | Avenue of Stars waterfront + shopping | Free |\n\n💡 **Concierge Tip:** Since museum hours can change on public holidays, I recommend checking the official [Museums.gov.hk](https://www.museums.gov.hk/en/web/portal/tst.html) page before you head out.\n\nWould you like me to build this into a full **day-by-day weekend itinerary** with more spots? Just confirm your dates."
-    },
-    {
-        "role": "user",
-        "content": "Suggest top attractions near a city — which city?"
-    },
-    {
-        "role": "assistant",
-        "content": "Which city would you like attractions for? 🏙️\n\nJust tell me the city name (e.g., \"Paris\", \"Tokyo\", \"Bangkok\") and I'll list the top nearby sights — kept budget-friendly per your travel style."
-    },
-    {
-        "role": "user",
-        "content": "Suggest top attractions near a city — which city?"
-    },
-    {
-        "role": "user",
-        "content": "Suggest top attractions near a city — which city?"
-    },
-    {
-        "role": "assistant",
-        "content": "It looks like you may have pasted my question back — no worries! 😊\n\nI just need **one thing from you: the city name**. For example:\n- \"Top attractions in **Paris**\"\n- \"What to see in **Tokyo**\"\n- \"Things to do in **Bangkok**\"\n\nWhich city would you like me to search? 🌍"
-    },
-    {
-        "role": "user",
-        "content": "What are the top attractions near my location (lat=22.3036, lon=114.1801)?"
-    },
-    {
-        "role": "assistant",
-        "content": "Here are the top attractions within ~2 km of your location in **Tsim Sha Tsui / Yau Ma Tei, Kowloon (Hong Kong)** 🏙️ — all free or low-cost, perfect for your budget style:\n\n| Attraction | Area | Why go |\n|---|---|---|\n| **Bruce Lee Statue** (李小龍銅像) | Avenue of Stars, TST waterfront | Iconic photo stop + harbour views |\n| **Anita Mui Statue** (梅艷芳雕像) | Avenue of Stars | Tribute to the Cantopop legend |\n| **McDull Statue** (麥兜銅像) | Avenue of Stars | Fun, family-friendly sculpture |\n| **Temple Street** (廟街) & **Ornamental Archway** (廟街牌樓) | Yau Ma Tei | Free night market — street food & bargains |\n| **Knutsford Terrace** (諾士佛臺) | Tsim Sha Tsui | Dining & nightlife lane |\n| **Kowloon Park Lookout** (九龍公園瞭望台) | Tsim Sha Tsui | Free park + viewpoint |\n| **Chungking Mansions** | Nathan Road | Famous cultural landmark & budget eats |\n| **Kin Wan Street viewpoint** | Yau Tsim Mong | City viewpoint |\n| **Yan Fung Street** (public sculpture) | Kowloon City District | Quick art/photo stop |\n| **\"Ribbon\" & \"Ultimate Union\" sculptures** | Haiphong / Nathan Road | Public art along the streets |\n\n💡 **Budget tip:** Almost all of these are **free**. A great low-cost loop: **Avenue of Stars statues → Kowloon Park Lookout → Temple Street market** — hits your **art, nature, and shopping** interests in one afternoon.\n\nWould you like me to turn this into a **day-by-day weekend itinerary** with times and estimated costs? Just share your dates. 🌟"
-    },
-    {
-        "role": "user",
-        "content": "Please plan a day-by-day itinerary based on my profile. Ask me for the destination if I haven't provided one."
-    },
-    {
-        "role": "assistant",
-        "content": "You haven't given me a destination yet — but based on your earlier location question, I'll assume you'd like a **weekend itinerary in Hong Kong (Kowloon / Tsim Sha Tsui area)**. If you meant a different city, just tell me and I'll redo it! 🌍\n\nHere's a **budget-friendly weekend plan** built around your interests — **art, nature, shopping** — using spots near you:\n\n## 📅 Saturday — Art & Waterfront\n| Time | Activity | Est. cost |\n|---|---|---|\n| 10:00 | **Hong Kong Museum of History** (Hong Kong Story) | Free |\n| 12:30 | Lunch at a cha chaan teng (Chungking Mansions area) | ~HK$50 |\n| 14:00 | **Hong Kong Museum of Art** + **Avenue of Stars** (Bruce Lee, Anita Mui, McDull statues) | Free |\n| 16:30 | Stroll **Kowloon Park Lookout** (nature break) | Free |\n| 18:30 | **Temple Street Night Market** — street food + bargain shopping | ~HK$100 |\n\n## 📅 Sunday — Nature & Shopping\n| Time | Activity | Est. cost |\n|---|---|---|\n| 09:30 | Morning walk along **Tsim Sha Tsui Promenade** (harbour views) | Free |\n| 11:00 | **Kowloon Park** — gardens, flamingo pond, aviary | Free |\n| 13:00 | Lunch at **Knutsford Terrace** | ~HK$80 |\n| 15:00 | Shopping on **Nathan Road** & local malls | Your budget |\n| 17:30 | **Kin Wan Street viewpoint** for sunset photos | Free |\n\n**💰 Weekend total (excl. shopping & transport): ~HK$230 (~US$30)** — very budget-friendly!\n\n💡 **Concierge Tip:** Museum hours can shift on public holidays, so it's worth a quick check on the official [Museums.gov.hk](https://www.museums.gov.hk/en/web/portal/tst.html) page before Saturday.\n\nWould you like me to add **hotel or flight suggestions** for this trip? If so, just share your **travel dates** and **departure city**. ✈️"
-    },
-    {
-        "role": "user",
-        "content": "US dollar?"
-    },
-    {
-        "role": "assistant",
-        "content": "Yes! The **US dollar (USD)** figures I gave are approximate conversions from Hong Kong dollars (HKD). Here's the breakdown with both currencies:\n\n| Item | HKD | USD (approx.) |\n|---|---|---|\n| Cha chaan teng lunch | ~HK$50 | ~$6 |\n| Temple Street food + snacks | ~HK$100 | ~$13 |\n| Knutsford Terrace lunch | ~HK$80 | ~$10 |\n| **Weekend total** (excl. shopping & transport) | **~HK$230** | **~$30** |\n\n📌 **Note:** These are rough estimates based on a typical exchange rate of about **HK$7.8 = US$1**. Actual prices and exchange rates may vary, so treat them as a budgeting guide rather than exact figures.\n\nWould you like me to add **hotel or flight suggestions**? If so, just share your **travel dates** and **departure city**. ✈️"
+        "content": "Happy to help! To point you to the right flights or tickets, I need a couple of details:\n\n**For a flight ✈️**\n- Where would you like to go? (destination city)\n- Any preferred travel date? (e.g., this weekend — Sat 14 Nov / Sun 15 Nov 2026)\n\n**For an attraction ticket 🎟️**\n- Which city/attraction are you interested in?\n\n💡 Quick note: I can see you're currently in Hong Kong (based on your GPS), so I'll use that as your departure city unless you tell me otherwise.\n\nJust let me know the destination and what you'd like to book, and I'll pull live prices for you!",
+        "timestamp": "2026-11-12 18:16:20"
     }
 ]

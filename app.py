@@ -5,7 +5,7 @@ import tempfile
 import json  # 新增
 import streamlit as st
 import folium
-
+import datetime
 from streamlit_folium import st_folium
 from tools import geoapify_forward_geocode
 from agent import run_agent, translate_to_english
@@ -13,6 +13,7 @@ from config import DEFAULT_LANG
 from voice import text_to_speech, speech_to_text
 from auth import login_user, register_user, save_profile, load_profile, get_username, save_gps, load_gps
 from kb import get_personalized_hotspots
+
 
 # --- 新增 JSON 讀寫函式 ---
 def get_history_filename(uid):
@@ -79,7 +80,9 @@ def show_map_dialog():
         st.session_state.gps = {"lat": new_lat, "lon": new_lon}
 
         if st.session_state.user_id:
-            save_gps(st.session_state.user_id, st.session_state.gps)
+            gps_data = st.session_state.gps.copy()
+            gps_data["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            save_gps(st.session_state.user_id, gps_data)
 
         st.success(f"📍 Location pinned: {new_lat:.4f}, {new_lon:.4f}")
         st.rerun()
@@ -101,7 +104,8 @@ LANGS = {
 
 # ---------------------------------------------------------------- state
 defaults = {
-    "messages": [], "prefs": None, "language": DEFAULT_LANG,
+    "messages": [{"role": "assistant", "content": f"👋 Hi!", "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}], 
+    "prefs": None, "language": DEFAULT_LANG,
     "pending": None, "gps": None, "voice_enabled": True,
     "requesting_gps": False, "page": "start", "user_id": None, 
     "username": None, "history_loaded": False, 
@@ -181,9 +185,11 @@ if st.session_state.requesting_gps:
                 "lat": location['coords']['latitude'],
                 "lon": location['coords']['longitude'],
             }
-            
+
             if st.session_state.user_id:
-                save_gps(st.session_state.user_id, st.session_state.gps)
+                gps_data = st.session_state.gps.copy()
+                gps_data["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                save_gps(st.session_state.user_id, gps_data)
 
             st.session_state.requesting_gps = False
             st.rerun()
@@ -438,7 +444,11 @@ elif st.session_state.page == "chat":
         if saved_messages:
             st.session_state.messages = saved_messages
         elif not st.session_state.messages:
-            st.session_state.messages = [{"role": "assistant", "content": f"👋 Hi! I'll plan your trips with a *{st.session_state.prefs['travel_style']}* style. Where would you like to go?"}]
+            st.session_state.messages = [{
+                "role": "assistant", 
+                "content": f"👋 Hi! I'll plan your trips with a *{st.session_state.prefs['travel_style']}* style. Where would you like to go?",
+                "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }]
         st.session_state.history_loaded = True
 
     # ★ 按钮文案跟随语言
@@ -483,15 +493,28 @@ elif st.session_state.page == "chat":
         return text
 
     def process_and_reply(text, is_voice=False):
-        st.session_state.messages.append({"role": "user", "content": text})
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        st.session_state.messages.append({
+            "role": "user", 
+            "content": text,
+            "timestamp": now
+        })
         save_chat_history(st.session_state.user_id, st.session_state.messages)
+        
         with st.spinner("Thinking…"):
             reply = run_agent(
                 messages=st.session_state.messages,
                 prefs=st.session_state.prefs,
                 language=st.session_state.language,
+                gps=st.session_state.gps, 
             )
-        st.session_state.messages.append({"role": "assistant", "content": reply})
+            
+        now_reply = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        st.session_state.messages.append({
+            "role": "assistant", 
+            "content": reply,
+            "timestamp": now_reply
+        })
         save_chat_history(st.session_state.user_id, st.session_state.messages)
         st.rerun()
 
@@ -506,6 +529,8 @@ elif st.session_state.page == "chat":
         for i, m in enumerate(st.session_state.messages):
             with st.chat_message(m["role"], avatar="static/2d.png" if m["role"] == "assistant" else None):
                 st.markdown(m["content"])
+                if m.get("timestamp"):
+                    st.caption(f"🕒 {m['timestamp']}")
                 if m["role"] == "assistant":
                     if m.get("audio") is not None:
                         st.audio(m["audio"], format="audio/mp3")
@@ -564,45 +589,4 @@ elif st.session_state.page == "chat":
     if user_input:
         process_and_reply(user_input, is_voice=False)
 
-# ---------------------------------------------------------------- PAGE 6: HOT SPOTS (Personalized Recommendations)
-elif st.session_state.page == "hot_spots":
-    if st.session_state.prefs is None:
-        st.session_state.page = "prefs"
-        st.rerun()
-
-    st.title("🌟 Recommended Hot Spots For You")
-    
-    # 1. Retrieve current user preferences from session state
-    user_prefs = st.session_state.prefs or {}
-    user_interests = user_prefs.get("interests", ["adventure", "culture", "sightseeing"])
-    travel_style = user_prefs.get("travel_style", "budget")
-    
-    # Display custom profile badge matching their entry answers
-    st.markdown(f"**Tailored for your profile:** Style: `{travel_style.capitalize()}` | Interests: `{', '.join(user_interests)}`")
-    st.markdown("---")
-    
-    # 2. Fetch personalized recommendations using the function we added to kb.py
-    personalized_spots = get_personalized_hotspots(user_interests, travel_style)
-    
-    # 3. Render the dynamic responsive grid layout
-    cols = st.columns(2)
-    for idx, spot in enumerate(personalized_spots):
-        with cols[idx % 2]:
-            with st.container(border=True):
-                st.markdown(f"### {spot['image']} {spot['name']}")
-                st.write(spot['description'])
-                st.caption(f"Category: {spot['category'].capitalize()} | Style: {spot['style'].capitalize()} | Match Rating: ⭐ {spot['rating']}")
-                
-                # Action button to trigger chat or add context
-                if st.button(f"Ask Chatbot About This", key=f"btn_spot_{spot['id']}"):
-                    st.session_state.pending = f"Tell me more details about {spot['name']} and how to plan a visit there."
-                    st.session_state.page = "chat"
-                    st.rerun()
-
-    st.divider()
-    if st.button("⬅ Back to Home Dashboard", use_container_width=True):
-        st.session_state.page = "start"
-        st.rerun()
-
-    st.stop()
 
