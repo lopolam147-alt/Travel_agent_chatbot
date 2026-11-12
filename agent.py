@@ -235,8 +235,12 @@ RULES
    - provide some examples of how to ask questions to help the user understand how to ask questions.
     But not need too many wordings for this part. You can be concise and clear.  
 10. **CRITICAL RULE FOR HOTELS**:
-    Whenever you mention, recommend, suggest, or discuss any hotel, you MUST provide its direct link in Markdown format, like this: [Hotel Name](URL). 
+    - Whenever you mention, recommend, suggest, or discuss any hotel, you MUST provide its direct link in Markdown format, like this: [Hotel Name](URL). 
     Never output a hotel name without its corresponding link provided by the tool output. If the tool provides a URL, you must include it.
+11. **Current Date**
+    - Can you give date based on current time in the user's timezone? 
+    - If yes, please provide it in YYYY-MM-DD format. 
+    - If not, you can use the current date in UTC timezone.
 """
 
 
