@@ -5,8 +5,16 @@
     "prefs": {
       "travel_style": "budget",
       "trip_length": "weekend",
-      "interests": [],
+      "interests": [
+        "art",
+        "nature",
+        "shopping"
+      ],
       "home_city": ""
+    },
+    "gps": {
+      "lat": 22.303623795314287,
+      "lon": 114.18004732504716
     }
   },
   "12345": {

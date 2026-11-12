@@ -73,3 +73,20 @@ def load_profile(uid: str) -> dict | None:
         if data["uid"] == uid:
             return data.get("prefs")
     return None
+
+def save_gps(uid: str, gps_data: dict):
+    """Saves the user's GPS coordinates to the database."""
+    all_users = _load_all()
+    for username, data in all_users.items():
+        if data["uid"] == uid:
+            all_users[username]["gps"] = gps_data
+            _save_all(all_users)
+            return
+
+def load_gps(uid: str) -> dict | None:
+    """Loads the user's saved GPS coordinates."""
+    all_users = _load_all()
+    for username, data in all_users.items():
+        if data["uid"] == uid:
+            return data.get("gps")
+    return None

@@ -11,7 +11,7 @@ from tools import geoapify_forward_geocode
 from agent import run_agent, translate_to_english
 from config import DEFAULT_LANG
 from voice import text_to_speech, speech_to_text
-from auth import login_user, register_user, save_profile, load_profile, get_username
+from auth import login_user, register_user, save_profile, load_profile, get_username, save_gps, load_gps
 from kb import get_personalized_hotspots
 
 # --- 新增 JSON 讀寫函式 ---
@@ -77,6 +77,10 @@ def show_map_dialog():
         new_lat = map_data["last_clicked"]["lat"]
         new_lon = map_data["last_clicked"]["lng"]
         st.session_state.gps = {"lat": new_lat, "lon": new_lon}
+
+        if st.session_state.user_id:
+            save_gps(st.session_state.user_id, st.session_state.gps)
+
         st.success(f"📍 Location pinned: {new_lat:.4f}, {new_lon:.4f}")
         st.rerun()
 
@@ -113,6 +117,7 @@ if "uid" in st.query_params and st.session_state.user_id is None:
     st.session_state.user_id = uid
     st.session_state.username = get_username(uid)
     st.session_state.prefs = load_profile(uid)
+    st.session_state.gps = load_gps(uid)
     if st.session_state.prefs:
         st.session_state.page = "chat"
     else:
@@ -176,6 +181,10 @@ if st.session_state.requesting_gps:
                 "lat": location['coords']['latitude'],
                 "lon": location['coords']['longitude'],
             }
+            
+            if st.session_state.user_id:
+                save_gps(st.session_state.user_id, st.session_state.gps)
+
             st.session_state.requesting_gps = False
             st.rerun()
 
@@ -188,7 +197,9 @@ if "_gps_error_message" in st.session_state:
 # ================================================================
 if st.session_state.page == "chat":
     with st.sidebar:
-        st.image("static/2d.png", width=100)  
+        col1, col2, col3 = st.columns([1, 1, 1])
+        with col2:
+            st.image("static/2d.png", use_container_width=True)  
         st.markdown("<h3 style='text-align: center; margin-top: 8px;'>Travel Agent</h3>", unsafe_allow_html=True)
             
         st.divider()
@@ -277,12 +288,36 @@ if st.session_state.page == "start":
         st.divider()
         st.subheader("🔥 Recently / Hotspots")
         
-        # 1. 將原本的藍色提示框換成「Edit Preferences」按鈕
-        if st.button("⚙️ Edit Preferences", use_container_width=True, type="primary"):
-            st.session_state.page = "prefs"
-            st.rerun()
+        # 1. Retrieve current user preferences from session state
+        user_prefs = st.session_state.prefs or {}
+        user_interests = user_prefs.get("interests", ["adventure", "culture", "sightseeing"])
+        travel_style = user_prefs.get("travel_style", "budget")
         
-        colA, colB, colC, colD = st.columns([2, 2, 2, 1])
+        # Display custom profile badge matching their entry answers
+        st.markdown(f"**Tailored for your profile:** Style: `{travel_style.capitalize()}` | Interests: `{', '.join(user_interests)}`")
+        st.markdown("---")
+        
+        # 2. Fetch personalized recommendations using the function we added to kb.py
+        personalized_spots = get_personalized_hotspots(user_interests, travel_style)
+        
+        # 3. Render the dynamic responsive grid layout
+        cols = st.columns(2)
+        for idx, spot in enumerate(personalized_spots):
+            with cols[idx % 2]:
+                with st.container(border=True):
+                    st.markdown(f"### {spot['image']} {spot['name']}")
+                    st.write(spot['description'])
+                    st.caption(f"Category: {spot['category'].capitalize()} | Style: {spot['style'].capitalize()} | Match Rating: ⭐ {spot['rating']}")
+                    
+                    # Action button to trigger chat or add context
+                    if st.button(f"Ask Chatbot About This", key=f"btn_spot_{spot['id']}"):
+                        st.session_state.pending = f"Tell me more details about {spot['name']} and how to plan a visit there."
+                        st.session_state.page = "chat"
+                        st.rerun()
+
+        st.divider()
+        
+        colA, colB, colC= st.columns([2, 2, 2])
         with colA:
             if st.button("💬 Enter Chatbot Page", use_container_width=True, type="primary"):
                 if st.session_state.prefs is None:
@@ -291,12 +326,9 @@ if st.session_state.page == "start":
                     st.session_state.page = "chat"
                 st.rerun()
         with colB:
-            if st.button("🌟 Personalized Hot Spots", use_container_width=True):
-                if st.session_state.prefs is None:
-                    st.session_state.page = "prefs"
-                else:
-                    st.session_state.page = "hot_spots"
-                st.rerun()  
+            if st.button("⚙️ Edit Preferences", use_container_width=True):
+                st.session_state.page = "prefs"
+                st.rerun()
         with colC:
             if st.button("🚪 Log Out / Exit", use_container_width=True):
                 st.query_params.clear()
@@ -317,6 +349,7 @@ elif st.session_state.page == "login":
                 st.session_state.user_id = res["uid"]
                 st.session_state.username = res["username"] 
                 st.session_state.prefs = res["prefs"]
+                st.session_state.gps = load_gps(res["uid"]) 
                 st.query_params["uid"] = res["uid"]
                 st.session_state.page = "start"
                 st.rerun()
