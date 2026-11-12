@@ -2,5 +2,21 @@
     {
         "role": "assistant",
         "content": "👋 Hi! I'll plan your trips with a *budget* style. Where would you like to go?"
+    },
+    {
+        "role": "user",
+        "content": "I'd like to book a hotel. Please recommend options and then guide me to the booking partner."
+    },
+    {
+        "role": "assistant",
+        "content": "I'd be glad to recommend hotels! I just need to know **which city** you want to stay in — you've mentioned several (Beijing, Shanghai, Ma On Shan, Tsim Sha Tsui, Causeway Bay, Mong Kok).\n\nAlso helpful:\n- **Check-in and check-out dates** (e.g. 2025-06-14 → 2025-06-16)\n\nTell me the city (and dates if you have them) and I'll pull live hotel prices with booking links right away."
+    },
+    {
+        "role": "user",
+        "content": "I'd like to book a hotel. Please recommend options and then guide me to the booking partner."
+    },
+    {
+        "role": "assistant",
+        "content": "I'd love to help you book a hotel — I just need to know **which city** you want to stay in, since you've mentioned several (Beijing, Shanghai, Ma On Shan, Tsim Sha Tsui, Causeway Bay, Mong Kok).\n\nPlease tell me:\n- **City** (e.g. \"Shanghai\")\n- **Dates** (check-in → check-out, e.g. 2025-06-14 → 2025-06-16) — optional, but it gives you accurate prices\n\nOnce you share the city, I'll pull live hotel prices with booking links right away."
     }
 ]

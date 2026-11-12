@@ -276,7 +276,11 @@ if st.session_state.page == "start":
         
         st.divider()
         st.subheader("🔥 Recently / Hotspots")
-        st.info("Click below to jump right into your chat.")
+        
+        # 1. 將原本的藍色提示框換成「Edit Preferences」按鈕
+        if st.button("⚙️ Edit Preferences", use_container_width=True, type="primary"):
+            st.session_state.page = "prefs"
+            st.rerun()
         
         colA, colB, colC, colD = st.columns([2, 2, 2, 1])
         with colA:
@@ -294,10 +298,6 @@ if st.session_state.page == "start":
                     st.session_state.page = "hot_spots"
                 st.rerun()  
         with colC:
-            if st.button("⚙️ Edit Preferences", use_container_width=True):
-                st.session_state.page = "prefs"
-                st.rerun()
-        with colD:
             if st.button("🚪 Log Out / Exit", use_container_width=True):
                 st.query_params.clear()
                 st.session_state.clear()

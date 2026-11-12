@@ -36,6 +36,20 @@ TOOL_SCHEMAS: list[dict] = [
         },
     },
     {
+    "type": "function",
+    "function": {
+        "name": "search_hotels",
+        "description": "Search hotels with specific query and ensure direct URLs are provided.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Hotel name or destination search query"}
+            },
+            "required": ["query"],
+        },
+    },
+},
+    {
         "type": "function",
         "function": {
             "name": "search_flight_prices",
@@ -220,7 +234,9 @@ RULES
    - ask the user to clarify or rephrase the request. 
    - provide some examples of how to ask questions to help the user understand how to ask questions.
     But not need too many wordings for this part. You can be concise and clear.  
-
+10. **CRITICAL RULE FOR HOTELS**:
+    Whenever you mention, recommend, suggest, or discuss any hotel, you MUST provide its direct link in Markdown format, like this: [Hotel Name](URL). 
+    Never output a hotel name without its corresponding link provided by the tool output. If the tool provides a URL, you must include it.
 """
 
 
