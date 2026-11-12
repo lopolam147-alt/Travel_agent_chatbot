@@ -35,7 +35,7 @@ def save_chat_history(uid, messages):
 
 st.set_page_config(
     page_title="Travel Agent",
-    page_icon="✈️",
+    page_icon="static/logo.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -188,11 +188,8 @@ if "_gps_error_message" in st.session_state:
 # ================================================================
 if st.session_state.page == "chat":
     with st.sidebar:
-        col_logo, col_title = st.columns([1, 3])
-        with col_logo:
-            st.image("https://api.dicebear.com/7.x/bottts/svg?seed=travel&backgroundColor=b6e3f4", width=45)
-        with col_title:
-            st.markdown("<h3 style='margin-top: 5px;'>✈️ Travel Agent</h3>", unsafe_allow_html=True)
+        st.image("static/2d.png", width=100)  
+        st.markdown("<h3 style='text-align: center; margin-top: 8px;'>Travel Agent</h3>", unsafe_allow_html=True)
             
         st.divider()
         
@@ -251,6 +248,8 @@ if st.session_state.page == "start":
     
     # 情況 A：未登入，且沒有 Guest 偏好記錄 (純登入/註冊引導頁)
     if not st.session_state.user_id and not st.session_state.prefs:
+        st.logo("static/logo.png", size="large")
+        st.image("static/logo.png", width=200)
         st.title("🌍 Welcome to AI Travel Agent")
         st.write("Your intelligent travel companion. Please choose how to proceed.")
         
@@ -271,6 +270,7 @@ if st.session_state.page == "start":
     else:
         # 動態獲取顯示名稱
         display_name = st.session_state.username or st.session_state.user_id or "Guest"
+        st.logo("static/logo.png", size="large")
         st.title("🌍 Welcome Back!")
         st.write(f"Ready for your next adventure, **{display_name}**?")
         
@@ -471,7 +471,7 @@ elif st.session_state.page == "chat":
 
     with chat_col:
         for i, m in enumerate(st.session_state.messages):
-            with st.chat_message(m["role"], avatar="✈️" if m["role"] == "assistant" else None):
+            with st.chat_message(m["role"], avatar="static/2d.png" if m["role"] == "assistant" else None):
                 st.markdown(m["content"])
                 if m["role"] == "assistant":
                     if m.get("audio") is not None:
