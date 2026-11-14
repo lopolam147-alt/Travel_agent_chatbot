@@ -608,7 +608,7 @@ if st.session_state.page == "start":
     if not st.session_state.user_id and not st.session_state.prefs:
         st.logo("static/logo.png", size="large")
         st.image("static/logo.png", width=200)
-        st.title("Welcome to (new agent name)")
+        st.title("Welcome to TripMate")
         
         col1, col2 = st.columns(2)
         with col1:
