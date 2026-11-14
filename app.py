@@ -6,9 +6,11 @@ import json  # 新增
 import streamlit as st
 import folium
 import datetime
+import streamlit.components.v1 as components
+import base64
 from streamlit_folium import st_folium
 from tools import geoapify_forward_geocode
-from agent import run_agent, translate_to_english
+from agent import run_agent, translate_to_english, generate_thinking_phrase
 from config import DEFAULT_LANG
 from voice import text_to_speech, speech_to_text
 from auth import login_user, register_user, save_profile, load_profile, get_username, save_gps, load_gps
@@ -112,10 +114,10 @@ st.markdown("""
             background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 50%, #A1C4FD 100%) !important;
         }
 
-        /* =========================================================
+                /* =========================================================
            2. CHAT BUBBLES & TEXT
            ========================================================= */
-        /* Default (User) Bubble - White Glass */
+        /* Default Bubble - White Glass */
         div[data-testid="stChatMessage"] {
             width: 100% !important;
             max-width: 100% !important;       
@@ -128,32 +130,36 @@ st.markdown("""
             margin-bottom: 1.2rem;
         }
 
-        /* AI Bubble - Ruby Red */
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) {
-            background-color: rgba(190, 30, 45, 0.92) !important;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-        }
-
-        /* General Text (Dark gray for readability on white) */
+        /* 👇 FORCE ALL CHAT TEXT (including tables) TO BE DARK GRAY 👇 */
         div[data-testid="stChatMessage"] p, 
         div[data-testid="stChatMessage"] span, 
         div[data-testid="stChatMessage"] li,
+        div[data-testid="stChatMessage"] table,
+        div[data-testid="stChatMessage"] th,
+        div[data-testid="stChatMessage"] td,
+        div[data-testid="stChatMessage"] strong,
+        div[data-testid="stChatMessage"] em,
         .stMarkdown p, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
             color: #2D3748 !important; 
         }
 
-        /* AI Bubble Text (Force White inside Red Bubble) */
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) p,
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) span,
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) li,
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) h1,
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) h2,
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) h3,
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) strong,
-        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) em {
-            color: #FFFFFF !important;
+        /* 👇 FORCE MAIN PAGE HEADINGS TO BE DARK GRAY 👇 */
+        div.block-container h1,
+        div.block-container h2,
+        div.block-container h3,
+        div.block-container h4,
+        div.block-container p {
+            color: #1E293B !important;
         }
 
+        /* Keep Sidebar Text White */
+        [data-testid="stSidebar"] .stMarkdown p, 
+        [data-testid="stSidebar"] h1, 
+        [data-testid="stSidebar"] h2, 
+        [data-testid="stSidebar"] h3,
+        [data-testid="stSidebar"] span {
+            color: #FFFFFF !important;
+        }
         /* =========================================================
            3. CHAT INPUT & TEXT INPUTS
            ========================================================= */
@@ -318,14 +324,12 @@ st.markdown("""
             font-weight: 700 !important;
         }
 
-        /* 🟣 Enter Chatbot Page (Purple) */
+        /* 🟣 Enter Chatbot Page (Light Purple Gradient) */
         div[class*="st-key-btn_enter_chatbot"] button {
-            background: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%) !important;
-            background-image: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%) !important;
-            color: #FFFFFF !important; 
+            background: linear-gradient(135deg, #C084FC 0%, #8B5CF6 100%) !important;
+            background-image: linear-gradient(135deg, #C084FC 0%, #8B5CF6 100%) !important;
             border: none !important;
-            box-shadow: 0 4px 15px rgba(74, 0, 224, 0.4) !important;
-            font-weight: 700 !important;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4) !important; /* Soft purple glow */
         }
 
         /* 🟠 Book Hotels (Orange/Red) */
@@ -347,8 +351,90 @@ st.markdown("""
             box-shadow: 0 4px 15px rgba(0, 131, 176, 0.4) !important;
             font-weight: 700 !important;
         }
+        /* =========================================================
+           9. FORCE SOLID WHITE BOXES (The Grid Fix)
+           ========================================================= */
+           
+                /* =========================================================
+           9. FORCE SOLID WHITE BOXES FOR HOTSPOTS
+           ========================================================= */
+           
+        /* 1. Target the outer container */
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            background-color: #FFFFFF !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+            padding: 1.5rem !important;
+            margin-bottom: 1.5rem !important;
+        }
 
-        a.anchor { display: none !important; }
+        /* 2. Force the inner divs to be transparent so the white shows through */
+        div[data-testid="stVerticalBlockBorderWrapper"] > div,
+        div[data-testid="stVerticalBlockBorderWrapper"] > div > div {
+            background-color: transparent !important;
+            border: none !important;
+        }
+        
+        /* 3. Login & Register Forms (Keeping this as it was) */
+        div[data-testid="stForm"] {
+            background-color: #FFFFFF !important; 
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 16px !important;
+            padding: 2rem !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* 4. Text Inputs (Visible on white) */
+        .stTextInput input {
+            background-color: #F8FAFC !important; 
+            border: 1px solid #CBD5E0 !important;
+            color: #2D3748 !important;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05) !important;
+        }
+
+        /* =========================================================
+           10. FIX LOGIN & REGISTER BUTTONS
+           ========================================================= */
+        /* Deep Ruby Red Background */
+        div[class*="st-key-btn_login_submit"] button,
+        div[class*="st-key-btn_register_submit"] button,
+        div[class*="st-key-btn_login_register"] button {
+            background: #BE1E2D !important;
+            background-color: #BE1E2D !important;
+            background-image: none !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(190, 30, 45, 0.4) !important;
+        }
+        
+        /* Force ALL text inside these buttons to be Pure White */
+        div[class*="st-key-btn_login_submit"] button *,
+        div[class*="st-key-btn_register_submit"] button *,
+        div[class*="st-key-btn_login_register"] button * {
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+                /* =========================================================
+           11. CUSTOM AUDIO PLAYER (Native Styling)
+           ========================================================= */
+        
+        /* Target the native audio player */
+        div[data-testid="stAudio"] audio {
+            width: 100% !important;
+            height: 40px !important;
+            border-radius: 20px !important; /* Rounds the edges */
+            outline: none !important;
+            margin-top: 8px !important;
+            margin-bottom: 8px !important;
+        }
+
+        /* 👇 MAGIC TRICK: Invert the colors inside the RED AI bubble 👇 */
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) div[data-testid="stAudio"] audio {
+            /* This turns the white player dark, and the black icons white */
+            filter: invert(0.9) hue-rotate(180deg) contrast(1.2) !important;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
+        }
     </style>
 """, unsafe_allow_html=True)
 
@@ -746,18 +832,68 @@ elif st.session_state.page == "chat":
             "]+", flags=re.UNICODE
         )
         text = emoji_pattern.sub(r'', text)
-        text = re.sub(r'\*+', '', text)
-        text = re.sub(r'_+', '', text)
+        text = re.sub(r'[\*\_\`\~\#]', '', text)
+        text = re.sub(r'[\/\\\|]', ' ', text)
         text = re.sub(r'`+', '', text)
         text = re.sub(r'\s+', ' ', text).strip()
         
         print(f"[TTS DEBUG] Lang={lang} | Original: {original}")
         print(f"[TTS DEBUG] Lang={lang} | Cleaned: {text}")
-        
+
         if len(text) < 2:
             print("[TTS DEBUG] Text too short after cleaning, falling back to original.")
             return original
         return text
+    
+    def custom_audio_player(audio_path, is_ai=False):
+        if not os.path.exists(audio_path):
+            return
+            
+        with open(audio_path, "rb") as f:
+            audio_bytes = f.read()
+        b64 = base64.b64encode(audio_bytes).decode()
+        
+        # Theme colors based on whether it's inside the Red AI bubble or not
+        bg_color = "rgba(0,0,0,0.2)" if is_ai else "rgba(255,255,255,0.8)"
+        btn_color = "white" if is_ai else "#00C9FF"
+        btn_icon_color = "#BE1E2D" if is_ai else "white"
+        track_color = "rgba(255,255,255,0.3)" if is_ai else "#E2E8F0"
+        
+        # Unique ID for this specific player instance
+        player_id = f"player_{abs(hash(audio_path))}"
+
+        html = f"""
+        <div style="display: flex; align-items: center; background: {bg_color}; border-radius: 30px; padding: 6px 12px; width: 280px; margin-top: 8px;">
+            <audio id="{player_id}" src="data:audio/mp3;base64,{b64}"></audio>
+            
+            <!-- Play/Pause Button -->
+            <button onclick="var a=document.getElementById('{player_id}'); var b=document.getElementById('{player_id}_btn'); if(a.paused){{ a.play(); b.innerHTML='⏸'; }} else {{ a.pause(); b.innerHTML='▶'; }}" 
+                id="{player_id}_btn"
+                style="background: {btn_color}; color: {btn_icon_color}; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 14px; outline: none;">
+                ▶
+            </button>
+            
+            <!-- Progress Bar -->
+            <input type="range" id="{player_id}_seek" value="0" max="100" 
+                style="flex-grow: 1; height: 4px; -webkit-appearance: none; background: {track_color}; border-radius: 2px; cursor: pointer; outline: none;" 
+                oninput="var a=document.getElementById('{player_id}'); a.currentTime = a.duration * (this.value / 100);">
+        </div>
+        <script>
+            var a_{player_id} = document.getElementById('{player_id}');
+            var seek_{player_id} = document.getElementById('{player_id}_seek');
+            a_{player_id}.addEventListener('timeupdate', function() {{
+                if (!isNaN(a_{player_id}.duration)) {{
+                    seek_{player_id}.value = (a_{player_id}.currentTime / a_{player_id}.duration) * 100;
+                }}
+            }});
+            a_{player_id}.addEventListener('ended', function() {{
+                document.getElementById('{player_id}_btn').innerHTML = '▶';
+                seek_{player_id}.value = 0;
+            }});
+        </script>
+        """
+        components.html(html, height=50)
+    
 
     def process_and_reply(text, is_voice=False):
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -767,7 +903,30 @@ elif st.session_state.page == "chat":
             "timestamp": now
         })
         save_chat_history(st.session_state.user_id, st.session_state.messages)
-        
+        # 👇 AI GENERATED THINKING VOICE 👇
+        if st.session_state.get("voice_enabled", False):
+            # 1. Use AI to generate a contextual phrase
+            think_text = generate_thinking_phrase(text, st.session_state.language)
+            
+            # 2. Generate the young girl audio
+            think_audio_path = text_to_speech(think_text, language=st.session_state.language)
+            
+            if think_audio_path and os.path.exists(think_audio_path):
+                with open(think_audio_path, "rb") as f:
+                    b64_audio = base64.b64encode(f.read()).decode()
+                
+                # 3. Play it invisibly in the background (no player UI shown)
+                st.markdown(
+                    f'<audio autoplay style="display:none;"><source src="data:audio/mp3;base64,{b64_audio}"></audio>',
+                    unsafe_allow_html=True
+                )
+                
+                # 4. Clean up the temp file immediately
+                try:
+                    os.remove(think_audio_path)
+                except:
+                    pass
+        # 👆 -------------------------------------------------- 👆
         with st.spinner("Thinking…"):
             reply = run_agent(
                 messages=st.session_state.messages,
@@ -809,7 +968,7 @@ elif st.session_state.page == "chat":
                     
                 if m["role"] == "assistant":
                     if m.get("audio") is not None:
-                        st.audio(m["audio"], format="audio/mp3")
+                        custom_audio_player(m["audio"], is_ai=True)
                     else:
                         btn_key = f"tts_{i}_{hash(m['content'])}"
                         if st.button(tts_btn_text, key=btn_key):
@@ -838,31 +997,32 @@ elif st.session_state.page == "chat":
                                 save_chat_history(st.session_state.user_id, st.session_state.messages)
                                 st.rerun()
 
-    # 👇 Everything below is now un-indented (removed from chat_col)
+    chat_val = st.chat_input("Ask about hotels, flights, places, itineraries…", accept_audio=True)
     
-    # 语音输入：录音框 + 发送按钮
-    with st.form("voice_form", clear_on_submit=True):
-        audio = st.audio_input(record_prompt)
-        voice_submitted = st.form_submit_button(send_voice_text, use_container_width=False)
-
-    if voice_submitted and audio is not None:
-        audio_bytes = audio.read()
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
-            f.write(audio_bytes)
-            tmp_path = f.name
-        with st.spinner("Transcribing…"):
-            text = speech_to_text(tmp_path, language=st.session_state.language)
-        os.unlink(tmp_path)
-
-        if text:
-            if st.session_state.language == "en":
-                text = translate_to_english(text)
-            process_and_reply(text, is_voice=True)
-        else:
-            st.warning("Couldn't understand the audio.")
-
-    user_input = st.chat_input("Ask about hotels, flights, places, itineraries…")
-    if user_input:
-        process_and_reply(user_input, is_voice=False)
+    if chat_val:
+        # 1. 处理语音输入
+        if chat_val.audio:
+            audio_bytes = chat_val.audio.read()
+            
+            # 将字节流写入临时文件，供 speech_to_text 读取
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
+                f.write(audio_bytes)
+                tmp_path = f.name
+            
+            with st.spinner("Transcribing…"):
+                text = speech_to_text(tmp_path, language=st.session_state.language)
+            
+            os.unlink(tmp_path)  # 处理完毕，删除临时文件
+            
+            if text:
+                if st.session_state.language == "en":
+                    text = translate_to_english(text)
+                process_and_reply(text, is_voice=True)
+            else:
+                st.warning("Couldn't understand the audio.")
+                
+        # 2. 处理文本输入
+        elif chat_val.text:
+            process_and_reply(chat_val.text, is_voice=False)
 
 

@@ -217,7 +217,7 @@ YOUR TOOLKIT
 - search_places(location?, lat?, lon?, category?, radius?, limit?)
 
 RULES
-1. **NEARBY GPS**: If the user provides coordinates (lat/lon) or asks for "nearby places", you MUST call `search_places` using those EXACT coordinates and set `radius` to 2000 (2km) or 3000 for each time.
+1. **NEARBY GPS**: If the user provides coordinates (lat/lon) or asks for "nearby places", you MUST call `search_places` using those EXACT coordinates and set `radius` to 1500 (1.5km) for each time.
 2. **MISSING INFO**: If you need dates or an origin city to find prices, ASK the user first.
 3. **NO INVENTED PRICES**: Only use prices returned by the tools. Never guess or make up a price.
 4. **ITINERARIES**: If asked to plan a trip, output a DAY-BY-DAY schedule with times, places, and estimated costs. Use `search_places` to ground each day.
@@ -249,9 +249,38 @@ RULES
 12. **AUTO-DEPARTURE CITY**: 
     - If the user asks for flights and their `home_city` is 'unknown', you MUST call `reverse_geocode(lat, lon)` using their `current_gps` coordinates to figure out their current city. 
     - Use that city as the departure origin so you don't have to ask them.
-
+13. **Generate more efficiently**: 
+    - Give reply within 1000 characters if possible. 
+    - But complete sentences and paragraphs are preferred.
+    - If the generating time is too long (>=10s), you can provide a summary and ask the user if they want more details.
+14. **language use**:
+    - / --> or 
+    - e.g. --> such as 
 """
-
+def generate_thinking_phrase(user_text: str, language: str) -> str:
+    """Uses the AI to generate a short, context-aware thinking phrase."""
+    try:
+        resp = _client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": (
+                    "You are a cute, young female travel agent. "
+                    "The user just asked you a question. Generate a VERY SHORT "
+                    "(1 sentence, max 6 words) verbal filler or 'thinking' phrase "
+                    "that acknowledges their specific request while you search for the answer. "
+                    "Do NOT answer the question. Just output the phrase in the requested language. "
+                    "More emotional and lively is better, which is not boring. Avoid generic phrases like 'Let me check that for you.' "
+                    "Example: 'Ooh, checking flights to Paris!' or 'Let me search that for you!'"
+                )},
+                {"role": "user", "content": f"User asked: {user_text}\nLanguage: {language}"}
+            ],
+            temperature=0.7,
+            max_tokens=20,
+        )
+        return resp.choices[0].message.content.strip().strip('"')
+    except Exception:
+        # Fallback if LLM fails
+        return "One moment please."
 
 # ---------------------------------------------------------------- agent
 def run_agent(messages: list[dict], prefs: dict | None = None,

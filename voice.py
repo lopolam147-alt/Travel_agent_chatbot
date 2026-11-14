@@ -12,14 +12,14 @@ import speech_recognition as sr
 
 # ---------------------------------------------------------------- TTS
 VOICE_MAP = {
-    "en": "en-US-JennyNeural",
-    "zh-CN": "zh-CN-XiaoxiaoNeural",
-    "zh-TW": "zh-TW-HsiaoChenNeural",
-    "zh-HK": "zh-HK-HiuMaanNeural",
-    "fr": "fr-FR-DeniseNeural",
-    "es": "es-ES-ElviraNeural",
-    "de": "de-DE-KatjaNeural",
-    "ja": "ja-JP-NanamiNeural",
+    "en": "en-US-AnaNeural",       # Young girl, very cute and lively
+    "zh-CN": "zh-CN-XiaoyiNeural", # Lively, young female voice
+    "zh-TW": "zh-TW-HsiaoYuNeural",# Energetic young female voice
+    "zh-HK": "zh-HK-HiuGaaiNeural",# Younger sounding Cantonese voice
+    "fr": "fr-FR-EloiseNeural",    # Child/Young girl voice in French
+    "es": "es-ES-AbrilNeural",     # Young female voice in Spanish
+    "de": "de-DE-AmalaNeural",     # Younger sounding German voice
+    "ja": "ja-JP-MayuNeural",      # Young, soft-spoken Japanese voice
 }
 
 async def _synthesize(text: str, voice: str, path: str) -> None:
