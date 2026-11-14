@@ -642,7 +642,10 @@ if st.session_state.page == "start":
         travel_style = user_prefs.get("travel_style", "budget")
         
         # Display custom profile badge matching their entry answers
-        st.markdown(f"**Tailored for your profile:** Style: `{travel_style.capitalize()}` | Interests: `{', '.join(user_interests)}`")
+        style_display = f"`{travel_style.capitalize()}`" if travel_style else "Not specified"
+        interests_display = f"`{', '.join(user_interests)}`" if user_interests else "None"
+
+        st.markdown(f"**Tailored for your profile:** Style: {style_display} | Interests: {interests_display}")
    
         # 2. Fetch personalized recommendations using the function we added to kb.py
         personalized_spots = get_personalized_hotspots(user_interests, travel_style)
