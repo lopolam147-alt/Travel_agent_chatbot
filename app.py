@@ -10,11 +10,11 @@ import streamlit.components.v1 as components
 import base64
 from streamlit_folium import st_folium
 from tools import geoapify_forward_geocode
-from agent import run_agent, translate_to_english, generate_thinking_phrase
+from agent import run_agent, translate_to_english, generate_thinking_phrase, extract_destination, generate_real_attractions
 from config import DEFAULT_LANG
 from voice import text_to_speech, speech_to_text
 from auth import login_user, register_user, save_profile, load_profile, get_username, save_gps, load_gps
-from kb import get_personalized_hotspots
+from kb import recommend_attractions, random_attractions
 
 
 # --- 新增 JSON 讀寫函式 ---
@@ -638,30 +638,95 @@ if st.session_state.page == "start":
         
         # 1. Retrieve current user preferences from session state
         user_prefs = st.session_state.prefs or {}
-        user_interests = user_prefs.get("interests", ["adventure", "culture", "sightseeing"])
+        user_interests = user_prefs.get("interests", [])
         travel_style = user_prefs.get("travel_style", "budget")
         
         # Display custom profile badge matching their entry answers
         style_display = f"`{travel_style.capitalize()}`" if travel_style else "Not specified"
         interests_display = f"`{', '.join(user_interests)}`" if user_interests else "None"
 
-        st.markdown(f"**Tailored for your profile:** Style: {style_display} | Interests: {interests_display}")
-   
-        # 2. Fetch personalized recommendations using the function we added to kb.py
-        personalized_spots = get_personalized_hotspots(user_interests, travel_style)
-        
-        # 3. Render the dynamic responsive grid layout
+        # ── 規則 2：判斷使用者是否已開始對話（出現任何 user 訊息即代表已開聊）──
+        if st.session_state.history_loaded:
+            chat_msgs = st.session_state.messages
+        else:
+            chat_msgs = load_chat_history(st.session_state.user_id)
+        has_chatted = any(m.get("role") == "user" for m in chat_msgs)
+
+        recommended_spots = []
+        recommendation_note = ""
+        detected_destination = ""
+
+        if not has_chatted:
+            # 規則 3 / 6：尚未對話 → 有勾興趣就取「這些興趣中評分最高」的 4 個；沒勾就隨機 4 個全球景點
+            if user_interests:
+                recommended_spots = recommend_attractions(user_interests)
+                recommendation_note = "⭐ Top-rated picks for your interests (no destination detected yet)"
+            else:
+                if "_random_spots" not in st.session_state:
+                    st.session_state._random_spots = random_attractions()
+                recommended_spots = st.session_state._random_spots
+                recommendation_note = "🎲 Random global picks — select interests or start chatting to personalise"
+        else:
+            # 規則 4：已開始對話 → 用 LLM 從聊天紀錄解析目的地（結果依訊息數快取，避免每次重算）
+            dest_cache = st.session_state.get("_dest_cache") or {}
+            if dest_cache.get("msg_count") != len(chat_msgs):
+                with st.spinner("🔍 Analysing your chat to detect the destination…"):
+                    detected_destination = extract_destination(chat_msgs)
+                st.session_state._dest_cache = {
+                    "msg_count": len(chat_msgs),
+                    "destination": detected_destination,
+                }
+            else:
+                detected_destination = dest_cache.get("destination", "")
+
+            if detected_destination:
+                # 規則 5：目的地 + 興趣 → 取資料庫中評分最高的 4 個
+                matched = recommend_attractions(user_interests, detected_destination)
+                if len(matched) >= 4:
+                    recommended_spots = matched
+                    recommendation_note = f"⭐ Top-rated spots in {detected_destination} matching your interests"
+                else:
+                    # 規則 7：32 個景點中沒有（或不足）符合目的地者 → LLM 立即生成 4 個真實景點
+                    gen_cache = st.session_state.get("_llm_spots_cache") or {}
+                    cache_key = (detected_destination, tuple(user_interests), len(chat_msgs))
+                    if gen_cache.get("cache_key") == cache_key:
+                        recommended_spots = gen_cache.get("spots", [])
+                    else:
+                        with st.spinner(f"✨ Finding real attractions in {detected_destination} for you…"):
+                            recommended_spots = generate_real_attractions(detected_destination, user_interests)
+                        st.session_state._llm_spots_cache = {"cache_key": cache_key, "spots": recommended_spots}
+                    recommendation_note = f"✨ Real recommended spots in {detected_destination}"
+            else:
+                # 規則 6：有對話但尚未提到目的地 → 依興趣取評分最高的 4 個
+                if user_interests:
+                    recommended_spots = recommend_attractions(user_interests)
+                    recommendation_note = "⭐ Top-rated picks for your interests (mention a destination in chat to localise them)"
+                else:
+                    if "_random_spots" not in st.session_state:
+                        st.session_state._random_spots = random_attractions()
+                    recommended_spots = st.session_state._random_spots
+                    recommendation_note = "🎲 Random global picks — tell the chatbot your destination to personalise"
+
+        st.markdown(
+            f"**Tailored for your profile:** Style: {style_display} | Interests: {interests_display}"
+            + (f" | 🎯 Destination: `{detected_destination}`" if detected_destination else "")
+        )
+
+        # 2. Render the dynamic responsive grid layout
+        st.caption(recommendation_note)
+        if not recommended_spots:
+            st.info("No attractions matched yet — try selecting some interests or chatting about your destination!")
         cols = st.columns(2)
-        for idx, spot in enumerate(personalized_spots):
+        for idx, spot in enumerate(recommended_spots):
             with cols[idx % 2]:
                 with st.container(border=True):
                     st.markdown(f"### {spot['image']} {spot['name']}")
                     st.write(spot['description'])
-                    st.caption(f"Category: {spot['category'].capitalize()} | Style: {spot['style'].capitalize()} | Match Rating: ⭐ {spot['rating']}")
+                    st.caption(f"📍 {spot['location']} | Category: {spot['category'].capitalize()} | Rating: ⭐ {spot['rating']}")
                     
                     # Action button to trigger chat or add context
                     if st.button(f"Ask Chatbot About This", key=f"btn_spot_{spot['id']}"):
-                        st.session_state.pending = f"Tell me more details about {spot['name']} and how to plan a visit there."
+                        st.session_state.pending = f"Tell me more details about {spot['name']} in {spot['location']} and how to plan a visit there."
                         st.session_state.page = "chat"
                         st.rerun()
 
