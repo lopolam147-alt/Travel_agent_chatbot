@@ -11,6 +11,17 @@
     {
         "role": "assistant",
         "content": "Happy to help! To point you to the right flights or tickets, I need a couple of details:\n\n**For a flight ✈️**\n- Where would you like to go? (destination city)\n- Any preferred travel date? (e.g., this weekend — Sat 14 Nov / Sun 15 Nov 2026)\n\n**For an attraction ticket 🎟️**\n- Which city/attraction are you interested in?\n\n💡 Quick note: I can see you're currently in Hong Kong (based on your GPS), so I'll use that as your departure city unless you tell me otherwise.\n\nJust let me know the destination and what you'd like to book, and I'll pull live prices for you!",
-        "timestamp": "2026-11-12 18:16:20"
+        "timestamp": "2026-11-12 18:16:20",
+        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tmp_8no0lly.mp3"
+    },
+    {
+        "role": "user",
+        "content": "hello",
+        "timestamp": "2026-11-14 15:54:20"
+    },
+    {
+        "role": "assistant",
+        "content": "Hello again! 👋\n\nJust to recap — I'm ready to help you book a **flight** or an **attraction ticket**. To get started, could you tell me:\n\n- **Destination** — where do you want to go?\n- **Type** — flight or attraction ticket?\n- **Date** — when? (e.g., this weekend, Sat 15 Nov 2026)\n\nSince you're currently in **Hong Kong**, I'll use that as your departure city for flights unless you say otherwise. Just share the details and I'll fetch live prices for you! 😊",
+        "timestamp": "2026-11-14 15:54:23"
     }
 ]

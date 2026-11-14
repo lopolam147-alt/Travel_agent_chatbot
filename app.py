@@ -87,12 +87,267 @@ def show_map_dialog():
         st.success(f"📍 Location pinned: {new_lat:.4f}, {new_lon:.4f}")
         st.rerun()
 
-# 注入全局 CSS
 st.markdown("""
     <style>
-        .block-container { padding-top: 4rem !important; }
-        [data-testid="stSidebar"] > div:first-child { padding-top: 2rem; }
-        [data-testid="stHorizontalBlock"] { align-items: center !important; }
+        /* =========================================================
+           1. LAYOUT & BACKGROUND
+           ========================================================= */
+        div.block-container { 
+            max-width: 1400px !important;     
+            margin: 0 auto !important;        
+            padding-top: 3rem !important; 
+            padding-bottom: 3rem !important;
+            padding-left: 2rem !important;
+            padding-right: 2rem !important;
+        }
+        
+        /* Transparent Header */
+        [data-testid="stHeader"] {
+            background: transparent !important;
+            background-color: transparent !important;
+        }
+        
+        /* RGB Gradient Background */
+        .stApp {
+            background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 50%, #A1C4FD 100%) !important;
+        }
+
+        /* =========================================================
+           2. CHAT BUBBLES & TEXT
+           ========================================================= */
+        /* Default (User) Bubble - White Glass */
+        div[data-testid="stChatMessage"] {
+            width: 100% !important;
+            max-width: 100% !important;       
+            background-color: rgba(255, 255, 255, 0.85) !important; 
+            backdrop-filter: blur(12px) !important; 
+            border-radius: 16px;
+            padding: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05); 
+            margin-bottom: 1.2rem;
+        }
+
+        /* AI Bubble - Ruby Red */
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) {
+            background-color: rgba(190, 30, 45, 0.92) !important;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* General Text (Dark gray for readability on white) */
+        div[data-testid="stChatMessage"] p, 
+        div[data-testid="stChatMessage"] span, 
+        div[data-testid="stChatMessage"] li,
+        .stMarkdown p, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+            color: #2D3748 !important; 
+        }
+
+        /* AI Bubble Text (Force White inside Red Bubble) */
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) p,
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) span,
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) li,
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) h1,
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) h2,
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) h3,
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) strong,
+        div[data-testid="stChatMessage"]:has(img[src*="2d.png"]) em {
+            color: #FFFFFF !important;
+        }
+
+        /* =========================================================
+           3. CHAT INPUT & TEXT INPUTS
+           ========================================================= */
+        div[data-testid="stChatInput"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            border: 1px solid rgba(255, 255, 255, 1) !important;
+            border-radius: 12px !important;
+        }
+        
+        div[data-testid="stChatInput"] textarea {
+            color: #2D3748 !important; 
+            caret-color: #BE1E2D !important; 
+            background-color: transparent !important;
+        }
+        
+        div[data-testid="stChatInput"] textarea::placeholder {
+            color: #718096 !important; 
+            opacity: 1 !important;
+        }
+
+        div[data-testid="stChatInput"] button {
+            background-color: #00C9FF !important; 
+            color: white !important;
+        }
+
+        .stTextInput input {
+            font-size: 1.15rem !important;     
+            padding: 0.75rem !important;
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            color: #2D3748 !important;
+            border-radius: 8px !important;
+        }
+
+        /* =========================================================
+           4. SIDEBAR (Deep Ruby Red)
+           ========================================================= */
+        [data-testid="stSidebar"] {
+            background-color: rgba(190, 30, 45, 0.92) !important; 
+            backdrop-filter: blur(10px) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.4);
+            min-width: 350px !important; 
+        }
+        
+        [data-testid="stSidebar"] .stMarkdown p, 
+        [data-testid="stSidebar"] h1, 
+        [data-testid="stSidebar"] h2, 
+        [data-testid="stSidebar"] h3 {
+            color: #FFFFFF !important;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2); 
+        }
+
+        /* =========================================================
+           5. GLOBAL BUTTON SIZING & DEFAULT STYLES
+           ========================================================= */
+        div.stButton > button, 
+        div[data-testid="stFormSubmitButton"] > button {
+            height: 48px !important;          
+            border-radius: 10px !important;    
+            font-size: 0.95rem !important;    
+            transition: all 0.2s ease;
+        }
+
+        /* Main Area Default (White Glass) */
+        div.stButton > button, 
+        div[data-testid="stFormSubmitButton"] > button {
+            background: rgba(255, 255, 255, 0.85) !important;
+            color: #2D3748 !important; 
+            border: 1px solid rgba(255, 255, 255, 1) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05) !important;
+            background-image: none !important;
+        }
+
+        /* Sidebar Default (Solid White, Red Text) */
+        [data-testid="stSidebar"] div.stButton > button {
+            background: #FFFFFF !important;
+            border: 1px solid #FFFFFF !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+        }
+        [data-testid="stSidebar"] div.stButton > button * {
+            color: #BE1E2D !important; 
+            font-weight: 600 !important;
+        }
+
+        /* =========================================================
+           6. UNIQUE BUTTON COLORS (Targeted by Python Keys)
+           ========================================================= */
+        /* 🔴 Login / Register (Start Page Button) */
+        div[class*="st-key-btn_login_register"] button {
+            background: #BE1E2D !important;
+            background-color: #BE1E2D !important;
+            background-image: none !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(190, 30, 45, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* 🟠 Top Bar Buttons (Search & GPS) - Light Red/Orange */
+        div[class*="st-key-top_gps_btn"] button {
+            background: #3AFA99 !important; /* Light red-orange */
+            background-color: #3AFA99 !important;
+            background-image: none !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            box-shadow: 0 4px 6px rgba(255, 138, 101, 0.3) !important;
+            font-weight: 600 !important;
+        }
+        div[class*="st-key-top_map_btn"] button
+        {
+            background: #FF6655 !important; /* Light red-orange */
+            background-color: #FF6655 !important;
+            background-image: none !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            box-shadow: 0 4px 6px rgba(255, 138, 101, 0.3) !important;
+            font-weight: 600 !important;
+        }
+        
+
+        /* ⚪ Edit Preferences - Light Gray */
+        div[class*="st-key-btn_edit_preferences"] button {
+            background: #E2E8F0 !important; /* Light Gray */
+            background-color: #E2E8F0 !important;
+            background-image: none !important;
+            color: #2D3748 !important; /* Dark text */
+            border: 1px solid #CBD5E0 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+            font-weight: 600 !important;
+        }
+
+        /* 🔴 Login (Deep Ruby Red like Sidebar) */
+        div[class*="st-key-btn_login_submit"] button {
+            background: #BE1E2D !important;
+            background-color: #BE1E2D !important;
+            background-image: none !important;
+            color: #FFFFFF !important; 
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(190, 30, 45, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* 🔴 Register (Deep Ruby Red like Sidebar) */
+        div[class*="st-key-btn_register_submit"] button {
+            background: #BE1E2D !important;
+            background-color: #BE1E2D !important;
+            background-image: none !important;
+            color: #FFFFFF !important; 
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(190, 30, 45, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* 🟢 Create New Account (Green) */
+        div[class*="st-key-btn_create_account"] button {
+            background: linear-gradient(135deg, #11998E 0%, #38EF7D 100%) !important;
+            background-image: linear-gradient(135deg, #11998E 0%, #38EF7D 100%) !important;
+            color: #1A202C !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* 🟣 Enter Chatbot Page (Purple) */
+        div[class*="st-key-btn_enter_chatbot"] button {
+            background: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%) !important;
+            background-image: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%) !important;
+            color: #FFFFFF !important; 
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(74, 0, 224, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* 🟠 Book Hotels (Orange/Red) */
+        div[class*="st-key-btn_book_hotels"] button {
+            background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%) !important;
+            background-image: linear-gradient(135deg, #FF512F 0%, #DD2476 100%) !important;
+            color: #FFFFFF !important; 
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(221, 36, 118, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* 🔵 Book Flights (Deep Blue/Cyan) */
+        div[class*="st-key-btn_book_flights"] button {
+            background: linear-gradient(135deg, #00B4DB 0%, #0083B0 100%) !important;
+            background-image: linear-gradient(135deg, #00B4DB 0%, #0083B0 100%) !important;
+            color: #FFFFFF !important; 
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(0, 131, 176, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
         a.anchor { display: none !important; }
     </style>
 """, unsafe_allow_html=True)
@@ -211,7 +466,7 @@ if st.session_state.page == "chat":
         st.divider()
         
         st.subheader("Quick Actions")
-        if st.button("📍 Nearby Places", use_container_width=True):
+        if st.button("📍 Nearby Places", use_container_width=True, key="btn_nearby_places"):
             if st.session_state.gps:
                 st.session_state.pending = f"What are the top attractions near my location (lat={st.session_state.gps['lat']:.4f}, lon={st.session_state.gps['lon']:.4f})?"
             else:
@@ -220,22 +475,22 @@ if st.session_state.page == "chat":
 
         
                     
-        if st.button("🗓️ Plan Itinerary", use_container_width=True):
+        if st.button("🗓️ Plan Itinerary", use_container_width=True, key="btn_plan_itinerary"):
             st.session_state.pending = "Please plan a day-by-day itinerary based on my profile. Ask me for the destination if I haven't provided one."
             st.rerun()
 
         st.divider()
         st.subheader("Booking")
-        if st.button("🏨 Book and Compare Hotels", use_container_width=True):
+        if st.button("🏨 Book and Compare Hotels", use_container_width=True, key="btn_book_hotels"):
             st.session_state.pending = "I'd like to book a hotel. Please recommend options and then guide me to the booking partner."
             st.rerun()
-        if st.button("✈️ Book and Compare Flight Tickets", use_container_width=True):
+        if st.button("✈️ Book and Compare Flight Tickets", use_container_width=True, key="btn_book_flights"):
             st.session_state.pending = "I'd like to book a flight or attraction ticket. Please guide me."
             st.rerun()
 
         st.divider()
         # --- 新增：清空對話紀錄按鈕 ---
-        if st.button("🗑️ Clear Chat History", use_container_width=True):
+        if st.button("🗑️ Clear Chat History", use_container_width=True, key="btn_clear_chat"):
             # 1. 恢復預設的歡迎訊息
             st.session_state.messages = [{
                 "role": "assistant",
@@ -246,12 +501,12 @@ if st.session_state.page == "chat":
             # 3. 重新整理畫面
             st.rerun()
         # ---------------------------
-        if st.button("⬅ Back to Background Page", use_container_width=True):
+        if st.button("⬅ Back to Background Page", use_container_width=True, key="btn_back_to_start"):
             st.session_state.page = "start"
             st.rerun()
 
         if st.session_state.user_id:
-            if st.button("🚪 Log Out", use_container_width=True):
+            if st.button("🚪 Log Out", use_container_width=True, key="btn_logout"):
                 st.query_params.clear()
                 st.session_state.clear()
                 st.rerun()
@@ -267,31 +522,32 @@ if st.session_state.page == "start":
     if not st.session_state.user_id and not st.session_state.prefs:
         st.logo("static/logo.png", size="large")
         st.image("static/logo.png", width=200)
-        st.title("🌍 Welcome to AI Travel Agent")
-        st.write("Your intelligent travel companion. Please choose how to proceed.")
+        st.title("Welcome to (new agent name)")
         
         col1, col2 = st.columns(2)
         with col1:
             st.subheader("Account")
-            if st.button("🔑 Login / Register", use_container_width=True, type="primary"):
-                st.session_state.page = "login"
-                st.rerun()
+            b1, _ = st.columns([1, 2])
+            with b1:
+                if st.button("🔑 Login / Register", use_container_width=True, key="btn_login_register"):
+                    st.session_state.page = "login"
+                    st.rerun()
         with col2:
             st.subheader("Guest Mode")
-            if st.button("👤 Enter without Account", use_container_width=True):
-                st.session_state.user_id = None      
-                st.session_state.page = "prefs"      
-                st.rerun()
+            b2, _ = st.columns([1, 2])
+            with b2:
+                if st.button("👤 Enter without Account", use_container_width=True, key="btn_enter_guest"):
+                    st.session_state.user_id = None      
+                    st.session_state.page = "prefs"      
+                    st.rerun()
                 
     # 情況 B：已登入 或 Guest 已填偏好 (Hotspot 頁面)
     else:
         # 動態獲取顯示名稱
         display_name = st.session_state.username or st.session_state.user_id or "Guest"
         st.logo("static/logo.png", size="large")
-        st.title("🌍 Welcome Back!")
+        st.title("Welcome Back!!!")
         st.write(f"Ready for your next adventure, **{display_name}**?")
-        
-        st.divider()
         st.subheader("🔥 Recently / Hotspots")
         
         # 1. Retrieve current user preferences from session state
@@ -301,8 +557,7 @@ if st.session_state.page == "start":
         
         # Display custom profile badge matching their entry answers
         st.markdown(f"**Tailored for your profile:** Style: `{travel_style.capitalize()}` | Interests: `{', '.join(user_interests)}`")
-        st.markdown("---")
-        
+   
         # 2. Fetch personalized recommendations using the function we added to kb.py
         personalized_spots = get_personalized_hotspots(user_interests, travel_style)
         
@@ -323,20 +578,20 @@ if st.session_state.page == "start":
 
         st.divider()
         
-        colA, colB, colC= st.columns([2, 2, 2])
+        _, colA, _, colB, _, colC, _= st.columns([1, 2, 1, 2, 1, 2, 1])
         with colA:
-            if st.button("💬 Enter Chatbot Page", use_container_width=True, type="primary"):
+            if st.button("💬 Enter Chatbot Page", use_container_width=True, type="primary", key="btn_enter_chatbot"):
                 if st.session_state.prefs is None:
                     st.session_state.page = "prefs"
                 else:
                     st.session_state.page = "chat"
                 st.rerun()
         with colB:
-            if st.button("⚙️ Edit Preferences", use_container_width=True):
+            if st.button("⚙️ Edit Preferences", use_container_width=True, key="btn_edit_preferences"):
                 st.session_state.page = "prefs"
                 st.rerun()
         with colC:
-            if st.button("🚪 Log Out / Exit", use_container_width=True):
+            if st.button("🚪 Log Out / Exit", use_container_width=True, key="btn_log_out"):
                 st.query_params.clear()
                 st.session_state.clear()
                 st.rerun()
@@ -345,60 +600,72 @@ if st.session_state.page == "start":
 
 # ---------------------------------------------------------------- PAGE 2: LOGIN
 elif st.session_state.page == "login":
-    st.title("🔑 Login")
-    with st.form("login_form"):
-        username = st.text_input("Username")
-        password = st.text_input("Password", type="password")
-        if st.form_submit_button("Login", type="primary", use_container_width=True):
-            res = login_user(username, password)
-            if res["ok"]:
-                st.session_state.user_id = res["uid"]
-                st.session_state.username = res["username"] 
-                st.session_state.prefs = res["prefs"]
-                st.session_state.gps = load_gps(res["uid"]) 
-                st.query_params["uid"] = res["uid"]
-                st.session_state.page = "start"
-                st.rerun()
-            else:
-                st.error(res["error"])
+    _, center_col1, _ = st.columns([1, 2, 1])
+    
+    with center_col1:
+        st.title("🔑 Login")
+        with st.form("login_form"):
+            username = st.text_input("Username")
+            password = st.text_input("Password", type="password")
+            b1, _ = st.columns([1, 3])
+            with b1:
+                if st.form_submit_button("Login", use_container_width=True, key="btn_login_submit"):
+                    res = login_user(username, password)
+                    if res["ok"]:
+                        st.session_state.user_id = res["uid"]
+                        st.session_state.username = res["username"] 
+                        st.session_state.prefs = res["prefs"]
+                        st.session_state.gps = load_gps(res["uid"]) 
+                        st.query_params["uid"] = res["uid"]
+                        st.session_state.page = "start"
+                        st.rerun()
+                    else:
+                        st.error(res["error"])
             
     st.divider()
-    col_a, col_b = st.columns(2)
+    _, col_a, _, col_b, _ = st.columns([1, 2, 1, 2, 1])
     with col_a:
-        if st.button("➕ Create New Account", use_container_width=True):
+        if st.button("➕ Create New Account", use_container_width=True, key="btn_create_account"):
             st.session_state.page = "register"
             st.rerun()
     with col_b:
-        if st.button("⬅ Back to Start", use_container_width=True):
+        if st.button("⬅ Back to Start", use_container_width=True, key="btn_back_to_start"):
             st.session_state.page = "start"
             st.rerun()
     st.stop()
 
 # ---------------------------------------------------------------- PAGE 3: REGISTER
 elif st.session_state.page == "register":
-    st.title("➕ Create New Account")
-    with st.form("register_form"):
-        new_user = st.text_input("Username")
-        new_pass = st.text_input("Password", type="password")
-        confirm_pass = st.text_input("Confirm Password", type="password")
-        if st.form_submit_button("Register", type="primary", use_container_width=True):
-            if new_pass != confirm_pass:
-                st.error("Passwords do not match.")
-            else:
-                res = register_user(new_user, new_pass)
-                if res["ok"]:
-                    st.session_state.user_id = res["uid"]
-                    st.session_state.username = res["username"] 
-                    st.query_params["uid"] = res["uid"]
-                    st.session_state.page = "prefs"
-                    st.rerun()
+    _, center_col2, _ = st.columns([1, 2, 1])
+    
+    with center_col2:
+        st.title("➕ Create New Account")
+        with st.form("register_form"):
+            new_user = st.text_input("Username")
+            new_pass = st.text_input("Password", type="password")
+            confirm_pass = st.text_input("Confirm Password", type="password")
+            b1, _ = st.columns([1, 3])
+        with b1:
+            if st.form_submit_button("Register", use_container_width=True, key="btn_register_submit"):
+                if new_pass != confirm_pass:
+                    st.error("Passwords do not match.")
                 else:
-                    st.error(res["error"])
+                    res = register_user(new_user, new_pass)
+                    if res["ok"]:
+                        st.session_state.user_id = res["uid"]
+                        st.session_state.username = res["username"] 
+                        st.query_params["uid"] = res["uid"]
+                        st.session_state.page = "prefs"
+                        st.rerun()
+                    else:
+                        st.error(res["error"])
             
     st.divider()
-    if st.button("⬅ Back to Login", use_container_width=True):
-        st.session_state.page = "login"
-        st.rerun()
+    _, b_col= st.columns([2, 1])
+    with b_col:
+        if st.button("⬅ Back to Login", use_container_width=True, key="btn_back_to_login"):
+            st.session_state.page = "login"
+            st.rerun()
     st.stop()
 
 # ---------------------------------------------------------------- PAGE 4: PREFERENCES
@@ -523,14 +790,23 @@ elif st.session_state.page == "chat":
         st.session_state.pending = None
         process_and_reply(text_to_send, is_voice=False)
 
-    chat_col, side_col = st.columns([3, 1], gap="large")
-
-    with chat_col:
-        for i, m in enumerate(st.session_state.messages):
+    for i, m in enumerate(st.session_state.messages):
+        is_user = (m["role"] == "user")
+        
+        if is_user:
+            # User message: pushed right, takes 70% width
+            _, msg_col = st.columns([1, 2.5]) 
+        else:
+            # AI message: pushed left, takes 70% width
+            msg_col, _ = st.columns([2.5, 1])
+            
+        with msg_col:
             with st.chat_message(m["role"], avatar="static/2d.png" if m["role"] == "assistant" else None):
                 st.markdown(m["content"])
+                
                 if m.get("timestamp"):
                     st.caption(f"🕒 {m['timestamp']}")
+                    
                 if m["role"] == "assistant":
                     if m.get("audio") is not None:
                         st.audio(m["audio"], format="audio/mp3")
@@ -562,28 +838,28 @@ elif st.session_state.page == "chat":
                                 save_chat_history(st.session_state.user_id, st.session_state.messages)
                                 st.rerun()
 
-        # 语音输入：录音框 + 发送按钮
-        with st.form("voice_form", clear_on_submit=True):
-            audio = st.audio_input(record_prompt)
-            voice_submitted = st.form_submit_button(send_voice_text, use_container_width=False)
+    # 👇 Everything below is now un-indented (removed from chat_col)
+    
+    # 语音输入：录音框 + 发送按钮
+    with st.form("voice_form", clear_on_submit=True):
+        audio = st.audio_input(record_prompt)
+        voice_submitted = st.form_submit_button(send_voice_text, use_container_width=False)
 
-        if voice_submitted and audio is not None:
-            audio_bytes = audio.read()
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
-                f.write(audio_bytes)
-                tmp_path = f.name
-            with st.spinner("Transcribing…"):
-                text = speech_to_text(tmp_path, language=st.session_state.language)
-            os.unlink(tmp_path)
+    if voice_submitted and audio is not None:
+        audio_bytes = audio.read()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
+            f.write(audio_bytes)
+            tmp_path = f.name
+        with st.spinner("Transcribing…"):
+            text = speech_to_text(tmp_path, language=st.session_state.language)
+        os.unlink(tmp_path)
 
-            if text:
-                # ▼▼▼ NEW: Translate to English if interface language is English ▼▼▼
-                if st.session_state.language == "en":
-                    text = translate_to_english(text)
-                # ▲▲▲ END NEW ▲▲▲
-                process_and_reply(text, is_voice=True)
-            else:
-                st.warning("Couldn't understand the audio.")
+        if text:
+            if st.session_state.language == "en":
+                text = translate_to_english(text)
+            process_and_reply(text, is_voice=True)
+        else:
+            st.warning("Couldn't understand the audio.")
 
     user_input = st.chat_input("Ask about hotels, flights, places, itineraries…")
     if user_input:
