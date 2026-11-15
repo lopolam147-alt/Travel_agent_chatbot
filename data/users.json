@@ -50,14 +50,20 @@
     "uid": "cd2eb083",
     "password": "cd2eb0837c9b4c962c22d2ff8b5441b7b45805887f051d39bf133b583baf6860",
     "prefs": {
-      "travel_style": "comfort",
-      "trip_length": "1 week",
-      "interests": [
-        "food",
-        "art",
-        "adventure"
-      ],
-      "home_city": "Hong Kong"
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [],
+      "home_city": ""
+    }
+  },
+  "yyy": {
+    "uid": "f2afd1ca",
+    "password": "f2afd1cacb5441a5e65a7a460a5f9898b7b98b08aa6323a2e53c8b9a9686cd86",
+    "prefs": {
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [],
+      "home_city": ""
     }
   }
 }

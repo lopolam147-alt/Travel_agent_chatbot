@@ -2,6 +2,7 @@
 from __future__ import annotations
 import datetime
 import json
+import re
 from typing import Any
 
 from openai import OpenAI
@@ -368,3 +369,102 @@ def translate_to_english(text: str) -> str:
     except Exception as e:
         print(f"[TRANSLATE ERROR] {e}")
         return ""
+
+
+# ---------------------------------------------------------------- hotspot helpers
+def extract_destination(messages: list[dict]) -> str:
+    """
+    規則 4：從使用者的聊天紀錄中，用 LLM 解析出目的地（Destination）。
+    - 找得到 → 回傳目的地名稱（英文，如 "Paris"、"Tokyo"）。
+    - 找不到 → 回傳空字串 ""。
+    """
+    convo_lines = []
+    for m in messages[-12:]:
+        role = "User" if m.get("role") == "user" else "Agent"
+        content = str(m.get("content", ""))[:300]
+        convo_lines.append(f"{role}: {content}")
+    convo = "\n".join(convo_lines)
+    if not convo.strip():
+        return ""
+    try:
+        resp = _client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": (
+                    "You extract the travel DESTINATION from a conversation between a user and a travel agent. "
+                    "The destination is the city / region / country the USER wants to travel to. "
+                    "Reply with ONLY the destination name in English (e.g. 'Paris', 'Tokyo', 'Bali, Indonesia'). "
+                    "If the user has not mentioned any destination yet, reply with exactly: NONE"
+                )},
+                {"role": "user", "content": convo},
+            ],
+            temperature=0.0,
+            max_tokens=30,
+        )
+        dest = (resp.choices[0].message.content or "").strip()
+        print(f"[DEST EXTRACT] -> {dest!r}")
+        if not dest or "NONE" in dest.upper():
+            return ""
+        return dest.splitlines()[0].strip().strip('"')[:60]
+    except Exception as e:
+        print(f"[DEST EXTRACT ERROR] {e}")
+        return ""
+
+
+def generate_real_attractions(destination: str, interests: list[str] | None = None) -> list[dict]:
+    """
+    規則 7：當 32 個資料庫景點中沒有符合「目的地 + 興趣」的景點時，
+    用 LLM 立即生成 4 個該目的地的「真實」景點（附評分）。
+    失敗時回傳空清單。
+    """
+    interest_txt = ", ".join(interests) if interests else "general sightseeing"
+    system_prompt = f"""You are a travel data expert. The user is travelling to "{destination}" and is interested in: {interest_txt}.
+
+Suggest EXACTLY 4 REAL, well-known tourist attractions in "{destination}" that best match those interests.
+
+STRICT RULES:
+1. Only REAL places that actually exist and can be visited. NEVER invent or fabricate places.
+2. Every place must be located in or very near "{destination}".
+3. "rating" is a realistic traveller rating out of 5 with one decimal (e.g. 4.7), similar to typical Google/TripAdvisor scores.
+4. Reply with ONLY a JSON array — no markdown, no explanation, no extra text. Format:
+[
+  {{"name": "...", "location": "City, Country", "category": "food|art|nature|nightlife|shopping|history|adventure|beach", "description": "One short English sentence (max 20 words).", "rating": 4.7, "emoji": "a single relevant emoji"}}
+]"""
+    try:
+        resp = _client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Destination: {destination} | Interests: {interest_txt}"},
+            ],
+            temperature=0.3,
+        )
+        raw = resp.choices[0].message.content or ""
+        match = re.search(r"\[.*\]", raw, re.DOTALL)
+        if not match:
+            print(f"[LLM ATTRACTIONS] No JSON array found in: {raw[:200]}")
+            return []
+        items = json.loads(match.group(0))
+        spots = []
+        for i, item in enumerate(items[:4]):
+            if not isinstance(item, dict):
+                continue
+            try:
+                rating = float(item.get("rating", 4.0))
+            except (TypeError, ValueError):
+                rating = 4.0
+            spots.append({
+                "id": f"llm_{i}_{abs(hash(item.get('name', i))) % 100000}",
+                "name": str(item.get("name", "Unknown"))[:80],
+                "category": str(item.get("category") or (interests[0] if interests else "attraction")).lower(),
+                "location": str(item.get("location") or destination),
+                "description": str(item.get("description", "")),
+                "rating": round(min(max(rating, 3.0), 5.0), 1),
+                "image": str(item.get("emoji") or "📍")[:3],
+                "source": "llm",
+            })
+        print(f"[LLM ATTRACTIONS] Generated {len(spots)} spots for {destination}")
+        return spots
+    except Exception as e:
+        print(f"[LLM ATTRACTIONS ERROR] {e}")
+        return []
