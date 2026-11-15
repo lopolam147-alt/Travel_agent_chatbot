@@ -5,33 +5,12 @@
     },
     {
         "role": "user",
-        "content": "What are the top attractions near my location (lat=22.3451, lon=114.1901)?",
-        "timestamp": "2026-11-14 19:07:04"
-    },
-    {
-        "role": "assistant",
-        "content": "You're in **Wong Tai Sin / Kowloon City, Hong Kong**. Here are the top attractions within ~1.5 km:\n\n| Attraction | Area | Type |\n|---|---|---|\n| 獅王點將台 (Lion Rock viewpoint) | Ma Chai Hang | Hiking viewpoint |\n| 蜂箱徑 (Beehive Trail) | Ma Chai Hang | Trail / viewpoint |\n| 格仔山環山小徑 (Checkerboard Hill loop trail) | Kowloon Tsai | Viewpoint trail |\n| Sun Yat-sen statue | Baptist University Rd | Artwork |\n| Chinese Zodiac Sculptures | Kowloon City | Sculptures |\n| Lung Tsun Road / Kwong Ming Lane | Kowloon City | Heritage viewpoints |\n| 235 Choi Hung Road artwork | San Po Kong | Street art |\n\n**Highlights for a budget weekend:**\n- **Checkerboard Hill** – famous photo spot (the old Kai Tak checkerboard), free.\n- **Lion Rock trails** – free hiking with skyline views.\n- **Kowloon City** – street art + cheap local food (great for budget eats).\n\nWant me to build a **day-by-day weekend itinerary** with times and estimated costs, or find **budget hotels** nearby?\n\n💡 Tip: You can copy a hotel/flight name and click **Book Hotel** or **Book Ticket** in the sidebar to proceed.",
-        "timestamp": "2026-11-14 19:07:11",
-        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tmpdd666zqk.mp3"
-    },
-    {
-        "role": "user",
-        "content": "What are the top attractions near my location (lat=22.3451, lon=114.1901)?",
-        "timestamp": "2026-11-14 19:13:46"
-    },
-    {
-        "role": "assistant",
-        "content": "You're in **Wong Tai Sin / Kowloon City, Hong Kong**. Top attractions within ~1.5 km:\n\n| Attraction | Area | Type |\n|---|---|---|\n| 獅王點將台 (Lion King viewpoint) | Ma Chai Hang | Hiking viewpoint |\n| 蜂箱徑 (Beehive Trail) | Ma Chai Hang | Trail / viewpoint |\n| 格仔山環山小徑 (Checkerboard Hill loop) | Kowloon Tsai | Viewpoint trail |\n| Sun Yat-sen statue | Baptist University Rd | Artwork |\n| Chinese Zodiac Sculptures | Kowloon City | Sculptures |\n| Lung Tsun Road / Kwong Ming Lane | Kowloon City | Heritage viewpoints |\n| 235 Choi Hung Road artwork | San Po Kong | Street art |\n\n**Budget highlights:**\n- **Checkerboard Hill** – famous free photo spot (old Kai Tak checkerboard).\n- **Lion Rock trails** – free hiking with skyline views.\n- **Kowloon City** – street art + cheap local food.\n\nWant a **day-by-day weekend itinerary** with times and estimated costs, or **budget hotels** nearby?",
-        "timestamp": "2026-11-14 19:13:51"
-    },
-    {
-        "role": "user",
         "content": "Please plan a day-by-day itinerary based on my profile. Ask me for the destination if I haven't provided one.",
-        "timestamp": "2026-11-14 19:14:04"
+        "timestamp": "2026-11-15 21:52:01"
     },
     {
         "role": "assistant",
-        "content": "You haven't told me a destination yet — and since you're currently in **Hong Kong (Kowloon City area)**, I can plan around that. Two quick questions:\n\n1. **Where do you want to go?** (e.g., stay in Hong Kong, or fly somewhere for the weekend)\n2. **Which weekend?** (e.g., 21–22 Nov 2026)\n\nIf you'd like, I can build a **budget weekend itinerary right here in Hong Kong** using the nearby spots I found (Checkerboard Hill, Lion Rock trails, Kowloon City street art + cheap eats) — just say \"plan Hong Kong\" and I'll draft it with times and costs.",
-        "timestamp": "2026-11-14 19:14:07"
+        "content": "You haven't told me your destination yet — where would you like to go this weekend (Sat 21 – Sun 22 Nov 2026)?\n\nA few quick things that would help me plan:\n- **Destination** (or a region/country you're curious about)\n- **Budget range** for the weekend (hotel + food + activities)\n- Any must-see sights or history themes (e.g., ancient ruins, war history, museums, old towns)\n\nIf you'd like, I can also suggest budget-friendly history destinations reachable from your current location (you appear to be in Hong Kong) — just say the word and I'll pull options with hotel and flight prices.",
+        "timestamp": "2026-11-15 21:52:04"
     }
 ]

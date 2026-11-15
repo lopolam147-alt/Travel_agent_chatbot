@@ -5,13 +5,15 @@
     "prefs": {
       "travel_style": "budget",
       "trip_length": "weekend",
-      "interests": [],
+      "interests": [
+        "history"
+      ],
       "home_city": ""
     },
     "gps": {
-      "lat": 22.345121771469238,
-      "lon": 114.19010984493121,
-      "updated_at": "2026-11-14 18:59:54"
+      "lat": 22.3035605,
+      "lon": 114.180084,
+      "updated_at": "2026-11-15 21:46:20"
     }
   },
   "12345": {
@@ -59,6 +61,16 @@
   "yyy": {
     "uid": "f2afd1ca",
     "password": "f2afd1cacb5441a5e65a7a460a5f9898b7b98b08aa6323a2e53c8b9a9686cd86",
+    "prefs": {
+      "travel_style": "budget",
+      "trip_length": "weekend",
+      "interests": [],
+      "home_city": ""
+    }
+  },
+  "aaa": {
+    "uid": "9834876d",
+    "password": "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c",
     "prefs": {
       "travel_style": "budget",
       "trip_length": "weekend",
