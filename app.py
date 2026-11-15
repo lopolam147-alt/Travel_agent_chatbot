@@ -620,7 +620,6 @@ if st.session_state.page == "start":
     
     # 情況 A：未登入，且沒有 Guest 偏好記錄 (純登入/註冊引導頁)
     if not st.session_state.user_id and not st.session_state.prefs:
-        st.logo("static/logo.png", size="large")
         st.image("static/logo.png", width=200)
         st.title("Welcome to TripMate")
         
@@ -645,7 +644,6 @@ if st.session_state.page == "start":
     else:
         # 動態獲取顯示名稱
         display_name = st.session_state.username or st.session_state.user_id or "Guest"
-        st.logo("static/logo.png", size="large")
         st.title("Welcome Back!!!")
         st.write(f"Ready for your next adventure, **{display_name}**?")
         st.subheader("🔥 Recently / Hotspots")
