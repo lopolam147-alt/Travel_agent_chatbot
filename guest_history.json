@@ -1,29 +1,6 @@
 [
     {
         "role": "assistant",
-        "content": "👋 Hi! I'll plan your trips with a *budget* style. Where would you like to go?",
-        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tmpfabjulxb.mp3"
-    },
-    {
-        "role": "user",
-        "content": "I want to go to Tsim Sha Tsui.",
-        "timestamp": "2026-11-14 20:07:36"
-    },
-    {
-        "role": "assistant",
-        "content": "The live hotel search isn't returning results right now (the pricing service seems to be temporarily unavailable). I'll retry once you confirm your dates.\n\nTo move forward, please share:\n\n1. **Departure city** (for flights)\n2. **Travel dates** — e.g., next weekend = **21–23 Nov 2026**\n\nOnce I have these, I'll pull real hotel and flight prices and build a day-by-day budget itinerary for Tsim Sha Tsui (Avenue of Stars, Star Ferry, Victoria Harbour views, Temple Street Night Market, etc.).\n\n💡 Tip: You can copy a hotel/flight name and click **Book Hotel** or **Book Ticket** in the sidebar to proceed.",
-        "timestamp": "2026-11-14 20:07:47",
-        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tmpzm1u6kpm.mp3"
-    },
-    {
-        "role": "user",
-        "content": "Can you hear me? I'm in Hong Kong.",
-        "timestamp": "2026-11-14 20:19:01"
-    },
-    {
-        "role": "assistant",
-        "content": "Yes, I can hear you! 🎧 You're in Hong Kong — great.\n\nTo find hotels and flights, I just need your **travel dates**. Since today is **14 Nov 2026**, for example:\n- This weekend: **14–15 Nov**\n- Next weekend: **21–23 Nov**\n\nWhich dates work for you? And do you need a **flight** (from where?) or just a **hotel in Tsim Sha Tsui**?",
-        "timestamp": "2026-11-14 20:19:04",
-        "audio": "C:\\Users\\user\\AppData\\Local\\Temp\\tmpt5ibpl8x.mp3"
+        "content": "👋 Hi! I'll plan your trips with a *budget* style. Where would you like to go?"
     }
 ]

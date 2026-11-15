@@ -450,7 +450,8 @@ defaults = {
     "pending": None, "gps": None, "voice_enabled": True,
     "requesting_gps": False, "page": "start", "user_id": None, 
     "username": None, "history_loaded": False, 
-    "top_gps_toggle": False, 
+    "top_gps_toggle": False,
+    "avatar_state": "idle", 
 }
 
 for k, v in defaults.items():
@@ -546,7 +547,20 @@ if st.session_state.page == "chat":
     with st.sidebar:
         col1, col2, col3 = st.columns([1, 1, 1])
         with col2:
-            st.image("static/2d.png", use_container_width=True)  
+            avatar_file = {
+                "idle": "static/2d.png",
+                "listening": "static/2d_l.png",
+                "speaking": "static/2d_s.png",
+            }.get(st.session_state.get("avatar_state", "idle"), "static/2d.png")
+            st.image(avatar_file, use_container_width=True)
+        with col3:
+            st.write("")
+            if st.button("🔄", key="switch_avatar", help="Switch Avatar"):
+                states = ["idle", "speaking", "listening"]
+                current = st.session_state.avatar_state
+                next_idx = (states.index(current) + 1) % len(states) if current in states else 0
+                st.session_state.avatar_state = states[next_idx]
+                st.rerun()
         st.markdown("<h3 style='text-align: center; margin-top: 8px;'>Travel Agent</h3>", unsafe_allow_html=True)
             
         st.divider()
@@ -960,7 +974,12 @@ elif st.session_state.page == "chat":
             msg_col, _ = st.columns([2.5, 1])
             
         with msg_col:
-            with st.chat_message(m["role"], avatar="static/2d.png" if m["role"] == "assistant" else None):
+            assistant_avatar = {
+                "idle": "static/2d.png",
+                "listening": "static/2d_l.png",
+                "speaking": "static/2d_s.png",
+            }.get(st.session_state.get("avatar_state", "idle"), "static/2d.png")
+            with st.chat_message(m["role"], avatar=assistant_avatar if m["role"] == "assistant" else None):
                 st.markdown(m["content"])
                 
                 if m.get("timestamp"):
@@ -1024,5 +1043,3 @@ elif st.session_state.page == "chat":
         # 2. 处理文本输入
         elif chat_val.text:
             process_and_reply(chat_val.text, is_voice=False)
-
-
