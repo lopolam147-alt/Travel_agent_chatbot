@@ -22,6 +22,8 @@ def get_history_filename(uid):
     return f"{uid}_history.json" if uid else "guest_history.json"
 
 def load_chat_history(uid):
+    if not uid:
+        return []
     file_name = get_history_filename(uid)
     if os.path.exists(file_name):
         try:
@@ -32,6 +34,8 @@ def load_chat_history(uid):
     return []
 
 def save_chat_history(uid, messages):
+    if not uid:
+        return
     with open(get_history_filename(uid), "w", encoding="utf-8") as f:
         json.dump(messages, f, ensure_ascii=False, indent=4)
 # --------------------------
