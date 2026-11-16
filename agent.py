@@ -189,20 +189,9 @@ def build_system_prompt(prefs: dict | None, language: str, gps: dict | None = No
     "fr": "French", 
     "es": "Spanish", 
     "de": "German", 
-    "ja": "Japanese"
     }
     target_language = lang_map.get(language, "English")
-    strict_rules = {
-        "en": "CRITICAL: You MUST output ONLY in English. Even if the user types in Chinese, Japanese, or any other language, you MUST reply in English.",
-        "zh-CN": "CRITICAL: You MUST output ONLY in Simplified Chinese (简体字). Do NOT use Traditional Chinese (繁体字). Even if the user types in Traditional Chinese, reply in Simplified Chinese.",
-        "zh-TW": "CRITICAL: You MUST output ONLY in Traditional Chinese (繁體字). Do NOT use Simplified Chinese (简体字). Even if the user types in Simplified Chinese, reply in Traditional Chinese.",
-        "fr": "CRITICAL: You MUST output ONLY in French. Even if the user types in English or any other language, you MUST reply in French.",
-        "es": "CRITICAL: You MUST output ONLY in Spanish. Even if the user types in English or any other language, you MUST reply in Spanish.",
-        "de": "CRITICAL: You MUST output ONLY in German. Even if the user types in English or any other language, you MUST reply in German.",
-        "ja": "CRITICAL: You MUST output ONLY in Japanese. Even if the user types in English or any other language, you MUST reply in Japanese."
-    }
     
-    strict_rule = strict_rules.get(language, strict_rules["en"])
     return f"""You are an expert AI Travel Agent.
 
 CURRENT DATE: {current_date}
@@ -216,9 +205,9 @@ USER PROFILE
 - current_gps  : {gps_info} 
 
 STRICT LANGUAGE RULE
-{strict_rule}
 You MUST write your entire response in {target_language}. 
 Even if the user speaks to you in English, you MUST reply in {target_language} both voice and text.
+Seperate "zh-CN": "Simplified Chinese" and "zh-TW": "Traditional Chinese" more clearly. 
 
 YOUR TOOLKIT
 - compare_hotel_prices(destination, checkin?, checkout?)
