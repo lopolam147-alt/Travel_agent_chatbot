@@ -12,5 +12,55 @@
         "role": "assistant",
         "content": "You haven't told me your destination yet — where would you like to go this weekend (Sat 21 – Sun 22 Nov 2026)?\n\nA few quick things that would help me plan:\n- **Destination** (or a region/country you're curious about)\n- **Budget range** for the weekend (hotel + food + activities)\n- Any must-see sights or history themes (e.g., ancient ruins, war history, museums, old towns)\n\nIf you'd like, I can also suggest budget-friendly history destinations reachable from your current location (you appear to be in Hong Kong) — just say the word and I'll pull options with hotel and flight prices.",
         "timestamp": "2026-11-15 21:52:04"
+    },
+    {
+        "role": "user",
+        "content": "I'd like to book a flight or attraction ticket. Please guide me.",
+        "timestamp": "2026-11-16 15:34:51"
+    },
+    {
+        "role": "assistant",
+        "content": "好的！您目前位於**香港**。要幫您查價，我需要幾個關鍵資訊：\n\n**✈️ 訂機票需要：**\n- 目的地城市（例如：東京、曼谷、台北）\n- 出發日期（本週末為 11/21 六 – 11/22 日）\n\n**🎟️ 訂景點門票需要：**\n- 目的地 + 景點名稱（例如：東京迪士尼、曼谷大皇宮）\n\n**流程很簡單：**\n1. 告訴我目的地與日期\n2. 我幫您比價並提供連結\n3. 複製飯店／航班名稱，點側邊欄的 **Book Hotel** 或 **Book Ticket** 即可完成預訂\n\n請問您想去哪裡呢？🙂",
+        "timestamp": "2026-11-16 15:34:58"
+    },
+    {
+        "role": "user",
+        "content": "What are the top attractions near my location (lat=22.3036, lon=114.1801)?",
+        "timestamp": "2026-11-16 15:35:23"
+    },
+    {
+        "role": "assistant",
+        "content": "您目前位於**尖沙咀／佐敦一帶**，以下是 1.5 公里內的主要景點（免費為主，適合預算型行程）：\n\n| 景點 | 位置 | 距離約 | 費用 |\n|---|---|---|---|\n| 星光大道（李小龍、梅艷芳、麥兜銅像） | 尖沙咀海旁 | 1.0 km | 免費 |\n| 廟街夜市 & 牌樓 | 油麻地 | 0.6 km | 免費（小吃約 HK$50–100） |\n| 九龍公園瞭望台 | 尖沙咀 | 0.5 km | 免費 |\n| 諾士佛臺 Knutsford Terrace | 尖沙咀 | 0.8 km | 免費（餐飲另計） |\n| 重慶大廈 Chungking Mansions | 彌敦道 | 0.9 km | 免費（內有平價咖哩） |\n| 彌敦道雕塑群（Ultimate Union、Ribbon） | 彌敦道 | 0.3 km | 免費 |\n\n**建議路線（半天）**：九龍公園 → 諾士佛臺 → 星光大道看維港 → 廟街夜市吃晚餐，全程步行即可，花費極低。\n\n需要我幫您查附近平價餐廳，或安排週末兩天完整行程嗎？",
+        "timestamp": "2026-11-16 15:35:30"
+    },
+    {
+        "role": "user",
+        "content": "What are the top attractions near my location (lat=22.3036, lon=114.1801)?",
+        "timestamp": "2026-11-16 15:36:00"
+    },
+    {
+        "role": "assistant",
+        "content": "您目前位於**尖沙咀／佐敦一帶**，以下是 1.5 公里內的主要景點（多數免費，很適合預算型行程）：\n\n| 景點 | 位置 | 距離約 | 費用 |\n|---|---|---|---|\n| 廟街 Temple Street & 牌樓 | 油麻地 | 0.6 km | 免費（小吃約 HK$50–100） |\n| 九龍公園瞭望台 | 尖沙咀 | 0.5 km | 免費 |\n| 諾士佛臺 Knutsford Terrace | 尖沙咀 | 0.8 km | 免費（餐飲另計） |\n| 重慶大廈 Chungking Mansions | 彌敦道 | 0.9 km | 免費（內有平價咖哩） |\n| 星光大道：李小龍銅像、梅艷芳雕像、麥兜銅像 | 尖沙咀海旁 | 1.0 km | 免費 |\n| 彌敦道雕塑群（Ultimate Union、Ribbon） | 彌敦道／海防道 | 0.3 km | 免費 |\n| Yan Fung Street 雕塑 | 九龍城區 | 0.7 km | 免費 |\n\n**建議半天路線**：九龍公園瞭望台 → 諾士佛臺 → 星光大道看維港日落 → 廟街夜市吃晚餐，全程步行，花費極低。\n\n需要我幫您查附近平價餐廳，或安排週末兩天完整行程嗎？",
+        "timestamp": "2026-11-16 15:36:05"
+    },
+    {
+        "role": "user",
+        "content": "can you help me to plan schedule?",
+        "timestamp": "2026-11-16 15:37:50"
+    },
+    {
+        "role": "assistant",
+        "content": "# 🗓️ 週末兩天行程（尖沙咀／紅磡一帶・預算型）\n\n**日期：11月21日（六）– 11月22日（日）｜全程步行／港鐵，景點多為免費**\n\n## 第一天（六）尖沙咀海濱 + 夜市\n\n| 時間 | 行程 | 費用 |\n|---|---|---|\n| 09:30 | 九龍公園瞭望台散步 | 免費 |\n| 11:00 | 香港理工大學一帶午餐：花園理 U Garden 或 學生膳堂（平價） | HK$40–60 |\n| 13:00 | 香港科學館／歷史博物館外圍拍照（如需入場約 HK$10–20） | 免費–20 |\n| 15:00 | 尖沙咀海濱花園 Tsim Sha Tsui Promenade 看維港 | 免費 |\n| 16:30 | 星光大道：李小龍、梅艷芳、麥兜銅像 | 免費 |\n| 18:00 | 紅磡新海濱 New Hung Hom Harbourfront 看日落 | 免費 |\n| 19:30 | 廟街夜市晚餐：煲仔飯、咖哩魚蛋 | HK$60–100 |\n\n## 第二天（日）公園 + 美食\n\n| 時間 | 行程 | 費用 |\n|---|---|---|\n| 09:00 | 溫思勞街遊樂場／京士柏上配水庫遊樂場晨運 | 免費 |\n| 11:00 | 早午餐：元気寿司 或 Tea台屋 | HK$50–80 |\n| 13:00 | 諾士佛臺散步、重慶大廈尋平價咖哩 | 免費–60 |\n| 15:00 | 彌敦道雕塑群打卡（Ultimate Union、Ribbon） | 免費 |\n| 17:00 | 建灣街花園休息，準備返程 | 免費 |\n\n**兩天預算估算**：餐飲約 HK$250–350，交通約 HK$60，景點幾乎全免費 → **總計約 HK$350–450**\n\n需要我幫您查這一帶的平價飯店（如需住宿）或某個景點的門票價格嗎？",
+        "timestamp": "2026-11-16 15:38:14"
+    },
+    {
+        "role": "user",
+        "content": "What are the top attractions near my location (lat=22.3036, lon=114.1801)?",
+        "timestamp": "2026-11-16 15:39:45"
+    },
+    {
+        "role": "assistant",
+        "content": "# 📍 景點一覽（1.5 公里內・尖沙咀／油麻地）\n\n| 景點 | 位置 | 距離約 | 費用 |\n|---|---|---|---|\n| 廟街 Temple Street & 牌樓 | 油麻地 | 0.6 km | 免費（小吃 HK$50–100） |\n| 九龍公園瞭望台 | 柯士甸道 | 0.5 km | 免費 |\n| 諾士佛臺 Knutsford Terrace | 尖沙咀 | 0.8 km | 免費（餐飲另計） |\n| 重慶大廈 Chungking Mansions | 彌敦道 | 0.9 km | 免費（平價咖哩） |\n| 星光大道：李小龍銅像、梅艷芳雕像、麥兜銅像 | 尖沙咀海旁 | 1.0 km | 免費 |\n| 彌敦道雕塑群：Ultimate Union、Ribbon | 海防道一帶 | 0.3 km | 免費 |\n| 建灣街 Kin Wan Street 觀景點 | 油尖旺 | 0.7 km | 免費 |\n| Yan Fung Street 雕塑 | 九龍城區 | 0.7 km | 免費 |\n\n**半天路線建議**：九龍公園瞭望台 → 諾士佛臺 → 星光大道看維港 → 廟街夜市晚餐，全程步行，花費極低。\n\n需要我幫您查附近平價餐廳，或把這些景點排成週末兩天完整時間表嗎？",
+        "timestamp": "2026-11-16 15:39:54"
     }
 ]
