@@ -5,7 +5,9 @@ import tempfile
 import json  # 新增
 import streamlit as st
 import folium
+import sys
 import datetime
+import time
 import streamlit.components.v1 as components
 import base64
 from streamlit_folium import st_folium
@@ -33,12 +35,48 @@ def load_chat_history(uid):
             return []
     return []
 
+# 防抖写盘：只在消息发生“追加/删尾/改尾”时才写文件
+if "_last_saved_hash" not in st.session_state:
+    st.session_state._last_saved_hash = {}
+
 def save_chat_history(uid, messages):
+    """防抖版 save_chat_history，避免频繁写盘"""
     if not uid:
         return
+    # 指纹 = (消息数量, 最后一条的 role, content, timestamp)
+    if messages:
+        last = messages[-1]
+        fp = (len(messages), last.get("role"), last.get("content"), last.get("timestamp"))
+    else:
+        fp = (0,)
+    if st.session_state._last_saved_hash.get(uid) == fp:
+        return
+    st.session_state._last_saved_hash[uid] = fp
     with open(get_history_filename(uid), "w", encoding="utf-8") as f:
         json.dump(messages, f, ensure_ascii=False, indent=4)
 # --------------------------
+
+def _log(*a):
+    ts = datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3]
+    print(f"[AVATAR {ts}]", *a, file=sys.stderr, flush=True)
+
+@st.fragment(run_every=2)
+def avatar_panel():
+    """只刷新头像 + 超时检查，不触发全页 rerun"""
+    # 超时检查（原来在主流程的那段）
+    if st.session_state.get("avatar_state") == "speaking":
+        if time.time() > (st.session_state.get("speaking_until") or 0):
+            st.session_state.avatar_state = "idle"
+            st.session_state.speaking_until = None
+            # ★ 不调 st.rerun()，fragment 下次 run 自然显示 idle 图片
+    
+    # 选图 + 渲染（原来 sidebar 里的 5 行）
+    avatar_file = {
+        "idle": "static/2d.png",
+        "listening": "static/2d_l.png",
+        "speaking": "static/2d_s.png",
+    }.get(st.session_state.get("avatar_state", "idle"), "static/2d.png")
+    st.image(avatar_file, use_container_width=True)
 
 st.set_page_config(
     page_title="Travel Agent",
@@ -460,7 +498,11 @@ defaults = {
 
 for k, v in defaults.items():
     st.session_state.setdefault(k, v)
-
+# ★ 显式初始化（防止 get 兜底失效）
+if "pending_input" not in st.session_state:
+    st.session_state.pending_input = None
+if "speaking_until" not in st.session_state:
+    st.session_state.speaking_until = None
 # 自動恢復 URL 中的 uid
 if "uid" in st.query_params and st.session_state.user_id is None:
     uid = st.query_params["uid"]
@@ -551,20 +593,7 @@ if st.session_state.page == "chat":
     with st.sidebar:
         col1, col2, col3 = st.columns([1, 1, 1])
         with col2:
-            avatar_file = {
-                "idle": "static/2d.png",
-                "listening": "static/2d_l.png",
-                "speaking": "static/2d_s.png",
-            }.get(st.session_state.get("avatar_state", "idle"), "static/2d.png")
-            st.image(avatar_file, use_container_width=True)
-        with col3:
-            st.write("")
-            if st.button("🔄", key="switch_avatar", help="Switch Avatar"):
-                states = ["idle", "speaking", "listening"]
-                current = st.session_state.avatar_state
-                next_idx = (states.index(current) + 1) % len(states) if current in states else 0
-                st.session_state.avatar_state = states[next_idx]
-                st.rerun()
+            avatar_panel()
         st.markdown("<h3 style='text-align: center; margin-top: 8px;'>Travel Agent</h3>", unsafe_allow_html=True)
             
         st.divider()
@@ -624,7 +653,7 @@ if st.session_state.page == "start":
     
     # 情況 A：未登入，且沒有 Guest 偏好記錄 (純登入/註冊引導頁)
     if not st.session_state.user_id and not st.session_state.prefs:
-        st.image("static/logo.png", width=200)
+        st.image("static/logo.png   ", width=200)
         st.title("Welcome to TripMate")
         
         col1, col2 = st.columns(2)
@@ -979,59 +1008,101 @@ elif st.session_state.page == "chat":
         components.html(html, height=50)
     
 
-    def process_and_reply(text, is_voice=False):
-        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        st.session_state.messages.append({
-            "role": "user", 
-            "content": text,
-            "timestamp": now
-        })
-        save_chat_history(st.session_state.user_id, st.session_state.messages)
-        # 👇 AI GENERATED THINKING VOICE 👇
-        if st.session_state.get("voice_enabled", False):
-            # 1. Use AI to generate a contextual phrase
-            think_text = generate_thinking_phrase(text, st.session_state.language)
+    def process_and_reply(text):
+        _log("enter, text=", repr(text)[:60], "msgs_len=", len(st.session_state.messages))
+        st.session_state.avatar_state = "listening"
+        reply = "Sorry, I encountered an error. Please try again."  # 兜底
+        try:
+            now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            st.session_state.messages.append({
+                "role": "user", 
+                "content": text,
+                "timestamp": now
+            })
+            save_chat_history(st.session_state.user_id, st.session_state.messages)
+            _log("user appended, msgs_len=", len(st.session_state.messages))
             
-            # 2. Generate the young girl audio
-            think_audio_path = text_to_speech(think_text, language=st.session_state.language)
-            
-            if think_audio_path and os.path.exists(think_audio_path):
-                with open(think_audio_path, "rb") as f:
-                    b64_audio = base64.b64encode(f.read()).decode()
-                
-                # 3. Play it invisibly in the background (no player UI shown)
-                st.markdown(
-                    f'<audio autoplay style="display:none;"><source src="data:audio/mp3;base64,{b64_audio}"></audio>',
-                    unsafe_allow_html=True
-                )
-                
-                # 4. Clean up the temp file immediately
+            # 👇 AI GENERATED THINKING VOICE 👇
+            if st.session_state.get("voice_enabled", False):
                 try:
-                    os.remove(think_audio_path)
-                except:
-                    pass
-        # 👆 -------------------------------------------------- 👆
-        with st.spinner("Thinking…"):
-            reply = run_agent(
-                messages=st.session_state.messages,
-                prefs=st.session_state.prefs,
-                language=st.session_state.language,
-                gps=st.session_state.gps, 
-            )
+                    think_text = generate_thinking_phrase(text, st.session_state.language)
+                    think_audio_path = text_to_speech(think_text, language=st.session_state.language)
+                    
+                    if think_audio_path and os.path.exists(think_audio_path):
+                        with open(think_audio_path, "rb") as f:
+                            b64_audio = base64.b64encode(f.read()).decode()
+                        
+                        st.markdown(
+                            f'<audio autoplay style="display:none;"><source src="data:audio/mp3;base64,{b64_audio}"></audio>',
+                            unsafe_allow_html=True
+                        )
+                        
+                        try:
+                            os.remove(think_audio_path)
+                        except:
+                            pass
+                except Exception as e:
+                    print(f"WARNING: Thinking voice failed: {e}")
+            # 👆 -------------------------------------------------- 👆
             
-        now_reply = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        st.session_state.messages.append({
-            "role": "assistant", 
-            "content": reply,
-            "timestamp": now_reply
-        })
-        save_chat_history(st.session_state.user_id, st.session_state.messages)
-        st.rerun()
+            _log("before run_agent, msgs_len=", len(st.session_state.messages))
+            with st.spinner("Thinking…"):
+                reply = run_agent(
+                    messages=st.session_state.messages,
+                    prefs=st.session_state.prefs,
+                    language=st.session_state.language,
+                    gps=st.session_state.gps, 
+                )
+            _log("after run_agent, reply=", repr(reply)[:120])
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            _log("EXCEPTION:", repr(e))
+            st.error(f"⚠️ AI 回复出错: {e}")
+        finally:
+            # ★ 无论 try 是否成功，都推进到 speaking
+            st.session_state.avatar_state = "speaking"
+            st.session_state.speaking_until = time.time() + 10
+            _log("finally, reply=", repr(reply)[:120],
+                "msgs_len=", len(st.session_state.messages))
+            # ★ 只保存非兜底回复（避免错误消息写入历史）
+            if reply and not reply.startswith("Sorry, I encountered an error"):
+                try:
+                    now_reply = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    st.session_state.messages.append({
+                        "role": "assistant", 
+                        "content": reply,
+                        "timestamp": now_reply
+                    })
+                    save_chat_history(st.session_state.user_id, st.session_state.messages)
+                    _log("appended, msgs_len now=", len(st.session_state.messages))
+                except Exception as e:
+                    _log("EXCEPTION append:", repr(e))
+            else:
+                _log("reply filtered/empty, NOT appended")
+            # ★ 不在这里 rerun，由主流程统一 rerun
+    # ★ 检查 speaking 是否超时，超时则切回 idle
+    # ★ 检查 speaking 是否超时，超时则切回 idle（or 0 兜底 None）
 
+    # ★ 消费 pending（来自侧边栏按钮等）
     if st.session_state.pending:
         text_to_send = st.session_state.pending
         st.session_state.pending = None
-        process_and_reply(text_to_send, is_voice=False)
+        process_and_reply(text_to_send)
+        st.rerun()
+
+    # ★ 消费 pending_input（来自 chat_input 的两段式）
+    if st.session_state.get("pending_input"):
+        text_to_process = st.session_state.pending_input
+        st.session_state.pending_input = None
+        _log("consume pending_input:", repr(text_to_process)[:60])
+        process_and_reply(text_to_process)
+        _log("returned, avatar=", st.session_state.get("avatar_state"),
+            "until=", st.session_state.get("speaking_until"))
+        st.rerun()
+
+    _log("render, msgs_len=", len(st.session_state.messages),
+     "roles=", [m["role"] for m in st.session_state.messages][-4:])
 
     for i, m in enumerate(st.session_state.messages):
         is_user = (m["role"] == "user")
@@ -1088,12 +1159,10 @@ elif st.session_state.page == "chat":
 
     chat_val = st.chat_input("Ask about hotels, flights, places, itineraries…", accept_audio=True)
     
+    # ★ 处理新的用户输入：先存到 pending_input，设 listening，然后 rerun
     if chat_val:
-        # 1. 处理语音输入
         if chat_val.audio:
             audio_bytes = chat_val.audio.read()
-            
-            # 将字节流写入临时文件，供 speech_to_text 读取
             with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
                 f.write(audio_bytes)
                 tmp_path = f.name
@@ -1101,15 +1170,18 @@ elif st.session_state.page == "chat":
             with st.spinner("Transcribing…"):
                 text = speech_to_text(tmp_path, language=st.session_state.language)
             
-            os.unlink(tmp_path)  # 处理完毕，删除临时文件
+            os.unlink(tmp_path)
             
             if text:
                 if st.session_state.language == "en":
                     text = translate_to_english(text)
-                process_and_reply(text, is_voice=True)
+                st.session_state.pending_input = text
+                st.session_state.avatar_state = "listening"
+                st.rerun()
             else:
-                st.warning("Couldn't understand the audio.")
-                
-        # 2. 处理文本输入
-        elif chat_val.text:
-            process_and_reply(chat_val.text, is_voice=False)
+                st.warning("Couldn't understand the audio.")   # ★ 补了 else 提示
+        else:
+            # 文本输入
+            st.session_state.pending_input = chat_val.text
+            st.session_state.avatar_state = "listening"
+            st.rerun()
