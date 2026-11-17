@@ -19,7 +19,6 @@ VOICE_MAP = {
     "fr": "fr-FR-EloiseNeural",    # Child/Young girl voice in French
     "es": "es-ES-AbrilNeural",     # Young female voice in Spanish
     "de": "de-DE-AmalaNeural",     # Younger sounding German voice
-    "ja": "ja-JP-MayuNeural",      # Young, soft-spoken Japanese voice
 }
 
 async def _synthesize(text: str, voice: str, path: str) -> None:

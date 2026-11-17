@@ -156,7 +156,7 @@ st.markdown("""
             background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 50%, #A1C4FD 100%) !important;
         }
 
-                /* =========================================================
+        /* =========================================================
            2. CHAT BUBBLES & TEXT
            ========================================================= */
         /* Default Bubble - White Glass */
@@ -482,7 +482,7 @@ st.markdown("""
 
 LANGS = {
     "en": "English", "zh-CN": "简体中文 (Simplified)", "zh-TW": "繁體中文 (Traditional)",
-    "fr": "Français", "es": "Español", "de": "Deutsch", "ja": "日本語",
+    "fr": "Français", "es": "Español", "de": "Deutsch", 
 }
 
 # ---------------------------------------------------------------- state
@@ -677,6 +677,7 @@ if st.session_state.page == "start":
     else:
         # 動態獲取顯示名稱
         display_name = st.session_state.username or st.session_state.user_id or "Guest"
+        st.logo("static/logo.png", size="large")
         st.title("Welcome Back!!!")
         st.write(f"Ready for your next adventure, **{display_name}**?")
         st.subheader("🔥 Recently / Hotspots")
@@ -921,15 +922,15 @@ elif st.session_state.page == "chat":
     lang = st.session_state.language
     tts_btn_text = {
         "en": "🔊 Play Voice", "zh-CN": "🔊 播放语音", "zh-TW": "🔊 播放語音",
-        "fr": "🔊 Écouter", "es": "🔊 Escuchar", "de": "🔊 Vorlesen", "ja": "🔊 音声を再生",
+        "fr": "🔊 Écouter", "es": "🔊 Escuchar", "de": "🔊 Vorlesen", 
     }.get(lang, "🔊 Play Voice")
     send_voice_text = {
         "en": "📤 Send Voice", "zh-CN": "📤 发送语音", "zh-TW": "📤 發送語音",
-        "fr": "📤 Envoyer", "es": "📤 Enviar", "de": "📤 Senden", "ja": "📤 送信",
+        "fr": "📤 Envoyer", "es": "📤 Enviar", "de": "📤 Senden", 
     }.get(lang, "📤 Send Voice")
     record_prompt = {
         "en": "🎤 Record your question", "zh-CN": "🎤 录制你的问题", "zh-TW": "🎤 錄製你的問題",
-        "fr": "🎤 Enregistrez votre question", "es": "🎤 Graba tu pregunta", "de": "🎤 Zeichne deine Frage auf", "ja": "🎤 質問を録音",
+        "fr": "🎤 Enregistrez votre question", "es": "🎤 Graba tu pregunta", "de": "🎤 Zeichne deine Frage auf",
     }.get(lang, "🎤 Record your question")
 
     def clean_for_tts(text: str) -> str:

@@ -189,9 +189,9 @@ def build_system_prompt(prefs: dict | None, language: str, gps: dict | None = No
     "fr": "French", 
     "es": "Spanish", 
     "de": "German", 
-    "ja": "Japanese"
     }
     target_language = lang_map.get(language, "English")
+    
     return f"""You are an expert AI Travel Agent.
 
 CURRENT DATE: {current_date}
@@ -206,7 +206,8 @@ USER PROFILE
 
 STRICT LANGUAGE RULE
 You MUST write your entire response in {target_language}. 
-Even if the user speaks to you in English, you MUST reply in {target_language}.
+Even if the user speaks to you in English, you MUST reply in {target_language} both voice and text.
+Seperate "zh-CN": "Simplified Chinese" and "zh-TW": "Traditional Chinese" more clearly. 
 
 YOUR TOOLKIT
 - compare_hotel_prices(destination, checkin?, checkout?)
