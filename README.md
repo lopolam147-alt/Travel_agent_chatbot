@@ -39,8 +39,6 @@ Supported UI languages: English, Simplified Chinese, Traditional Chinese, French
 Python 3.10 or newer.
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 ```
@@ -71,7 +69,7 @@ The index uses Chroma with `paraphrase-multilingual-MiniLM-L12-v2`. If the colle
 ## Run
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 Pages, in order: start → login or guest → preferences → hotspot home → chat.
