@@ -19,9 +19,12 @@ from auth import login_user, register_user, save_profile, load_profile, get_user
 from kb import recommend_attractions, random_attractions
 
 
-# --- 新增 JSON 讀寫函式 ---
+# Chat transcripts live under data/ (gitignored), not the project root.
+HISTORY_DIR = os.path.join("data", "chat_history")
+
 def get_history_filename(uid):
-    return f"{uid}_history.json" if uid else "guest_history.json"
+    name = f"{uid}_history.json" if uid else "guest_history.json"
+    return os.path.join(HISTORY_DIR, name)
 
 def load_chat_history(uid):
     if not uid:
@@ -52,6 +55,7 @@ def save_chat_history(uid, messages):
     if st.session_state._last_saved_hash.get(uid) == fp:
         return
     st.session_state._last_saved_hash[uid] = fp
+    os.makedirs(HISTORY_DIR, exist_ok=True)
     with open(get_history_filename(uid), "w", encoding="utf-8") as f:
         json.dump(messages, f, ensure_ascii=False, indent=4)
 # --------------------------

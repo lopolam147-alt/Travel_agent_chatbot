@@ -13,11 +13,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Local user data, knowledge base, and vector index
+# Local user data, knowledge base, chat transcripts, and vector index
+# Chat files are written to data/chat_history/
 data/
 .chroma/
 
-# Per-user chat transcripts written by app.py
+# Safety net if a transcript is still created in the project root
 *_history.json
 
 # Editor

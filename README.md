@@ -16,7 +16,7 @@ Streamlit travel assistant that plans trips, compares hotels and flights, and re
 - **Map and GPS.** Search a place or click the map (Folium) to pin a location. The GPS button asks the browser for coordinates. Logged-in pins are saved on the user record. Nearby search uses those coordinates.
 - **Voice.** Optional Edge TTS playback (a short thinking phrase plays while the agent works, plus a per-message play button) and microphone input via Google speech recognition. English mode tries Cantonese and Chinese first, then English, and translates the transcript to English. Hong Kong place-name aliases are corrected before that translation.
 - **Animated avatar.** Sidebar portrait switches between idle, listening, and speaking.
-- **Chat history.** Logged-in conversations are written to `{uid}_history.json` in the project root (debounced so unchanged messages are not rewritten). Guests are not saved. Clear Chat History resets the file to the welcome message. These files are gitignored.
+- **Chat history.** Logged-in conversations are written to `data/chat_history/{uid}_history.json` (debounced so unchanged messages are not rewritten). Guests are not saved. Clear Chat History resets the file to the welcome message. The folder sits under `data/`, which is gitignored, so transcripts stay on disk and out of the repo listing.
 
 Supported UI languages: English, Simplified Chinese, Traditional Chinese, French, Spanish, and German.
 
@@ -100,7 +100,7 @@ Stable facts (visas, curated routes) are meant to come from the knowledge base f
 - `.env` — API keys. `.env.example` is the committed template.
 - `.venv/` and `venv/`
 - `__pycache__/` and `*.pyc`
-- `data/` — `users.json` and `kb.jsonl`
+- `data/` — `users.json`, `kb.jsonl`, and `chat_history/` (`{uid}_history.json`, `guest_history.json`)
 - `.chroma/` — vector index
-- `*_history.json` — per-user chat transcripts, including `guest_history.json`
+- `*_history.json` — any chat transcript left in the project root
 - `.vscode/`
