@@ -1,5 +1,5 @@
 # Environment variables (KEEP YOUR API KEYS SECRET)
-# .env
+.env
 
 # Python virtual environment
 .venv/
@@ -13,6 +13,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# Local user data, knowledge base, and vector index
 data/
-.vscode/
 .chroma/
+
+# Per-user chat transcripts written by app.py
+*_history.json
+
+# Editor
+.vscode/
