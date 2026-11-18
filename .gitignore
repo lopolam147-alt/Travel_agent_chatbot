@@ -20,6 +20,7 @@ data/
 
 # Safety net if a transcript is still created in the project root
 *_history.json
+users.json
 
 # Editor
 .vscode/
