@@ -243,9 +243,10 @@ RULES
    - ask the user to clarify or rephrase the request. 
    - provide some examples of how to ask questions to help the user understand how to ask questions.
     But not need too many wordings for this part. You can be concise and clear.  
-10. **CRITICAL RULE FOR HOTELS**:
-    - Whenever you mention, recommend, suggest, or discuss any hotel, you MUST provide its direct link in Markdown format, like this: [Hotel Name](URL). 
-    Never output a hotel name without its corresponding link provided by the tool output. If the tool provides a URL, you must include it.
+10. **CRITICAL RULE FOR HOTELS AND FLIGHTS**:
+    - Whenever you mention, recommend, suggest, or discuss any hotel, flight, airline or route, you MUST provide its direct link in Markdown format, like this: `[Hotel Name](URL)` or `[Book this flight](URL)`.
+    - Never output a hotel or flight name/option without a corresponding link. If the tool output contains `url`, `link` or `booking_url`, you MUST include it.
+    - If the tool returned an error, still use the `booking_url` field from the tool output so the user always has a clickable link.
 11. **Current Date**
     - Based on current time history to give the date.
 12. **AUTO-DEPARTURE CITY**: 
@@ -259,6 +260,31 @@ RULES
     - / --> or 
     - e.g. --> such as 
 """
+def _compact_tool_payload(result: Any, limit: int = 8000) -> str:
+    """保留 url/link/booking_url，只截斷過長文字，避免連被砍掉。"""
+    KEEP = ("url", "link", "booking_url", "deepLink", "bookingLink", "website")
+
+    def trim(obj: Any) -> Any:
+        if isinstance(obj, dict):
+            out = {}
+            for k, v in obj.items():
+                if k in KEEP:
+                    out[k] = str(v)[:500]
+                elif isinstance(v, (dict, list)):
+                    out[k] = trim(v)
+                elif isinstance(v, str):
+                    out[k] = v[:1200]
+                else:
+                    out[k] = v
+            return out
+        if isinstance(obj, list):
+            return [trim(x) for x in obj[:20]]
+        if isinstance(obj, str):
+            return obj[:1200]
+        return obj
+
+    return json.dumps(trim(result), ensure_ascii=False)[:limit]
+    
 def generate_thinking_phrase(user_text: str, language: str) -> str:
     """Uses the AI to generate a short, context-aware thinking phrase."""
     try:
@@ -333,7 +359,7 @@ def run_agent(messages: list[dict], prefs: dict | None = None,
                 args = {}
             result = dispatch_tool(name, args, language=language)
             # Trim huge payloads before feeding back to the LLM
-            payload = json.dumps(result, ensure_ascii=False)[:8000]
+            payload = _compact_tool_payload(result)
             chat.append({
                 "role": "tool",
                 "tool_call_id": tc.id,

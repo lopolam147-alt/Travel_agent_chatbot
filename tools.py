@@ -150,16 +150,50 @@ def search_flight_prices(source_airport_code: str, destination_airport_code: str
         "x-rapidapi-host": TRIPADVISOR_API_HOST,
         "x-rapidapi-key": TRIPADVISOR_API_KEY
     }
+    
+    fallback = _flight_fallback_url(
+        source_airport_code, destination_airport_code, date
+    )
 
     try:
-        response = requests.get(url, headers=headers, params=querystring)
+        response = requests.get(
+            url, headers=headers, params=querystring, timeout=SEARCH_TIMEOUT
+        )
         response.raise_for_status()
         data = response.json()
-        
-        # Return the results as a string for your chatbot agent to parse and present
-        return str(data)
+
+        flights = _extract_records(
+            data, ("data", "flights", "itineraries", "results", "items")
+        )
+        options = [_normalise_flight(f, source_airport_code,
+                                     destination_airport_code, date)
+                   for f in flights]
+
+        if not options:
+            options = [{
+                "airline": f"{source_airport_code} -> {destination_airport_code}",
+                "price": "",
+                "url": fallback,
+            }]
+
+        return {
+            "query": f"{source_airport_code}->{destination_airport_code}"
+                     + (f" on {date}" if date else ""),
+            "flights": options,
+            "booking_url": fallback,
+        }
+
     except Exception as e:
-        return f"Failed to retrieve flight information: {str(e)}"
+        return {
+            "error": f"Failed to retrieve flight information: {str(e)}",
+            "query": f"{source_airport_code}->{destination_airport_code}",
+            "flights": [{
+                "airline": f"{source_airport_code} -> {destination_airport_code}",
+                "price": "",
+                "url": fallback,
+            }],
+            "booking_url": fallback,
+        }
 
 
 def search_shopping(query: str) -> dict:
