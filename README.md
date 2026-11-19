@@ -1,5 +1,11 @@
 # TripMate — Travel Agent Chatbot
 
+## Comp4431 (Fri) Group 9
+Lo Po Lam (25016492d) 
+Leung Ka Hin (24077074d) 
+Chong Tsun Ming (25036186d) 
+Chow Wai Cho (24077493d)
+
 Streamlit travel assistant that plans trips, compares hotels and flights, and recommends real attractions from your profile and chat. The agent uses DeepSeek with live tools (TripAdvisor, Serper, Geoapify), a local Chroma knowledge base, and optional voice.
 
 ## Features
