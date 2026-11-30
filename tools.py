@@ -6,6 +6,7 @@ from typing import Any
 import requests
 from geopy.geocoders import Nominatim
 from kb import search_knowledge_base
+from datetime import date
 from config import (
     SEARCH_API_URL, SEARCH_API_KEY, SEARCH_TIMEOUT,
     GEOAPIFY_API_KEY, GEOAPIFY_API_URL,
